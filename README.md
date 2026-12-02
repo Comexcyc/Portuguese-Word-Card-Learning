@@ -2,7 +2,7 @@
 
 Flashcard app for learning European Portuguese (pt-PT) vocabulary. UI and word meanings are mixed Simplified Chinese + English. Built with React Native + Expo (TypeScript) and Expo Router.
 
-Status: foundation scaffold. The home screen is a placeholder; study mode is coming next. v1 grading will be two buttons (不认识 / 认识); Anki-style grading comes later.
+Status: study UI v0. Home -> **开始学习** opens a flashcard session over the 4 sample words: tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). 不认识 cards return to the end of the queue. Progress is in-memory only (no SRS/SQLite yet); Anki-style grading comes later.
 
 ## Run
 
@@ -29,7 +29,8 @@ Checks: `npm run typecheck`, `npm run lint`.
 src/
   app/          Expo Router routes (thin; one file per screen)
   screens/      Screen implementations
-  components/   Shared UI components
+  components/   Shared UI components (flash card, grade + pronunciation buttons)
+  lib/          Speech wrapper, study-session queue logic, display helpers
   data/         Vocabulary data (currently a 4-word sample only)
   types/        TypeScript types (Word, Grade)
 assets/         Icons and splash images
