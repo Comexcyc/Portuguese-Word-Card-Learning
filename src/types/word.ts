@@ -1,9 +1,13 @@
 export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb' | 'other';
 
+export type Article = 'o' | 'a' | 'os' | 'as';
+
 export type Word = {
   id: string;
   /** European Portuguese (pt-PT) headword. */
   pt: string;
+  /** Definite article, set for nouns so the gender is learned with the word. */
+  article?: Article;
   partOfSpeech: PartOfSpeech;
   /** Simplified Chinese meaning. */
   meaningZh: string;

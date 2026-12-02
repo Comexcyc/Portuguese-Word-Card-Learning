@@ -13,6 +13,7 @@ export const sampleWords: Word[] = [
   {
     id: 'casa',
     pt: 'casa',
+    article: 'a',
     partOfSpeech: 'noun',
     meaningZh: '房子；家',
     meaningEn: 'house; home',
