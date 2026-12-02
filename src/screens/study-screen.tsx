@@ -1,13 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { TilePattern } from '@/components/art';
 import { FlashCard } from '@/components/flash-card';
 import { GradeButtons } from '@/components/grade-buttons';
+import { ProgressTrack } from '@/components/progress-track';
+import { ScreenContainer } from '@/components/screen-container';
 import { words } from '@/data/words';
 import { stopSpeaking } from '@/lib/speech';
 import { createSession, gradeCurrent, isComplete, pickSessionWords } from '@/lib/study-session';
+import { SummaryView } from '@/screens/summary-view';
+import { colors, fonts } from '@/theme';
 import type { Grade } from '@/types/word';
 
 export function StudyScreen() {
@@ -30,21 +34,12 @@ export function StudyScreen() {
 
   if (isComplete(session)) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.summary}>
-          <Text style={styles.summaryTitle}>本轮完成 🎉</Text>
-          <Text style={styles.summaryBody}>Session complete</Text>
-          <Text style={styles.summaryBody}>
-            共 {session.total} 词 · 其中 {session.missedIds.length} 词曾标为不认识
-          </Text>
-          <Pressable style={styles.primary} onPress={restart}>
-            <Text style={styles.primaryLabel}>再来一组 · Again</Text>
-          </Pressable>
-          <Pressable style={styles.secondary} onPress={() => router.back()}>
-            <Text style={styles.secondaryLabel}>返回首页 · Home</Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+      <SummaryView
+        total={session.total}
+        missed={session.missedIds.length}
+        onRestart={restart}
+        onHome={() => router.back()}
+      />
     );
   }
 
@@ -52,16 +47,10 @@ export function StudyScreen() {
   const done = session.knownCount;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['bottom', 'left', 'right']}>
+    <ScreenContainer edges={['bottom', 'left', 'right']}>
+      <TileStrip />
       <View style={styles.container}>
-        <View style={styles.progressRow}>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${(done / session.total) * 100}%` }]} />
-          </View>
-          <Text style={styles.progressText}>
-            {done} / {session.total}
-          </Text>
-        </View>
+        <ProgressTrack done={done} total={session.total} />
 
         <View style={styles.cardArea}>
           <FlashCard
@@ -75,31 +64,22 @@ export function StudyScreen() {
         <Text style={styles.prompt}>{flipped ? '你认识这个词吗？' : '先回想，再翻面核对'}</Text>
         <GradeButtons disabled={!flipped} onGrade={onGrade} />
       </View>
-    </SafeAreaView>
+    </ScreenContainer>
+  );
+}
+
+function TileStrip() {
+  const { width } = useWindowDimensions();
+  return (
+    <View pointerEvents="none" style={styles.strip}>
+      <TilePattern width={width} height={14} size={14} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#fff' },
-  container: { flex: 1, padding: 20, gap: 16 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  track: { flex: 1, height: 8, borderRadius: 4, backgroundColor: '#E4E7EB', overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: '#208AEF' },
-  progressText: { fontSize: 14, color: '#52606D', fontVariant: ['tabular-nums'] },
+  strip: { height: 14, overflow: 'hidden' },
+  container: { flex: 1, padding: 20, gap: 14 },
   cardArea: { flex: 1 },
-  prompt: { textAlign: 'center', fontSize: 15, color: '#52606D' },
-  summary: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
-  summaryTitle: { fontSize: 32, fontWeight: '700' },
-  summaryBody: { fontSize: 18, color: '#333', textAlign: 'center' },
-  primary: {
-    marginTop: 16,
-    alignSelf: 'stretch',
-    paddingVertical: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    backgroundColor: '#208AEF',
-  },
-  primaryLabel: { color: '#fff', fontSize: 18, fontWeight: '700' },
-  secondary: { alignSelf: 'stretch', paddingVertical: 14, alignItems: 'center' },
-  secondaryLabel: { color: '#208AEF', fontSize: 16, fontWeight: '600' },
+  prompt: { textAlign: 'center', fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.inkSoft },
 });

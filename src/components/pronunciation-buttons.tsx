@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { speakPortuguese, type SpeechRate } from '@/lib/speech';
+import { colors, fonts, radii } from '@/theme';
 
 const RATES: { rate: SpeechRate; label: string }[] = [
-  { rate: 1.0, label: '🔊 1.0x' },
-  { rate: 0.75, label: '🐢 0.75x' },
+  { rate: 1.0, label: '🔊 常速 1.0x' },
+  { rate: 0.75, label: '🐢 慢速 0.75x' },
 ];
 
 export function PronunciationButtons({ text }: { text: string }) {
@@ -28,11 +29,13 @@ export function PronunciationButtons({ text }: { text: string }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   button: {
-    paddingVertical: 8,
+    paddingVertical: 9,
     paddingHorizontal: 14,
-    borderRadius: 20,
-    backgroundColor: '#E6F4FE',
+    borderRadius: radii.sm,
+    backgroundColor: colors.azulejoSoft,
+    borderWidth: 1.5,
+    borderColor: colors.line,
   },
-  pressed: { opacity: 0.6 },
-  label: { fontSize: 15, color: '#0A5CA8', fontWeight: '600' },
+  pressed: { backgroundColor: colors.line, transform: [{ scale: 0.97 }] },
+  label: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.azulejo },
 });

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { colors, fonts, radii } from '@/theme';
 import type { Grade } from '@/types/word';
 
 type Props = {
@@ -17,7 +18,7 @@ export function GradeButtons({ disabled, onGrade }: Props) {
         style={({ pressed }) => [styles.button, styles.unknown, disabled && styles.disabled, pressed && styles.pressed]}
       >
         <Text style={styles.label}>不认识</Text>
-        <Text style={styles.sub}>Again</Text>
+        <Text style={styles.sub}>Ainda não · Again</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -26,7 +27,7 @@ export function GradeButtons({ disabled, onGrade }: Props) {
         style={({ pressed }) => [styles.button, styles.known, disabled && styles.disabled, pressed && styles.pressed]}
       >
         <Text style={styles.label}>认识</Text>
-        <Text style={styles.sub}>Good</Text>
+        <Text style={styles.sub}>Já sei · Good</Text>
       </Pressable>
     </View>
   );
@@ -34,11 +35,11 @@ export function GradeButtons({ disabled, onGrade }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 14, width: '100%' },
-  button: { flex: 1, paddingVertical: 18, borderRadius: 16, alignItems: 'center' },
-  unknown: { backgroundColor: '#E5484D' },
-  known: { backgroundColor: '#2F9E6B' },
-  disabled: { opacity: 0.35 },
-  pressed: { opacity: 0.8 },
-  label: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  sub: { color: '#fff', fontSize: 12, opacity: 0.85 },
+  button: { flex: 1, paddingVertical: 16, borderRadius: radii.md, alignItems: 'center', borderBottomWidth: 4 },
+  unknown: { backgroundColor: colors.coral, borderBottomColor: '#C24A35' },
+  known: { backgroundColor: colors.sea, borderBottomColor: '#0F7A6A' },
+  disabled: { opacity: 0.4 },
+  pressed: { transform: [{ translateY: 2 }], borderBottomWidth: 2 },
+  label: { color: '#fff', fontSize: 22, fontFamily: fonts.display },
+  sub: { color: '#fff', fontSize: 12, fontFamily: fonts.bodyMedium, opacity: 0.92 },
 });

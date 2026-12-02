@@ -2,7 +2,7 @@
 
 Flashcard app for learning European Portuguese (pt-PT) vocabulary. UI and word meanings are mixed Simplified Chinese + English. Built with React Native + Expo (TypeScript) and Expo Router.
 
-Status: study UI v0. Home -> **开始学习** opens a 20-card flashcard session drawn at random from the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). 不认识 cards return to the end of the queue. Progress is in-memory only (no SRS/SQLite yet); Anki-style grading comes later.
+Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> **开始学习** opens a 20-card flashcard session drawn at random from the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). 不认识 cards return to the end of the queue. Progress is in-memory only (no SRS/SQLite yet); Anki-style grading comes later.
 
 ## Run
 
@@ -23,13 +23,23 @@ Shortcuts: `npm run android`, `npm run ios`, `npm run web`.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm run validate:words` (vocabulary data sanity checks).
 
+## Visual theme
+
+Tokens live in `src/theme.ts` (colors, fonts, radii). Cultural accents are inline SVG (`src/components/art.tsx`, via `react-native-svg`), so there are no photo assets:
+
+- **Azulejo**: cobalt-on-white tile pattern on the home/summary hero, a tile strip under the study header, and a tile band on top of each flash card.
+- **Pastel de nata**: smiling custard-tart mascot on home and the session summary; custard-yellow accents (CEFR/POS tags, stats, example sentence rule).
+- **Sardinha / ocean**: a little sardine swims along the study progress bar; starfish and sardines decorate the heroes, with a soft wave edge.
+- Fonts: Fredoka (display) + Nunito (body) via `@expo-google-fonts`; light theme only.
+
 ## Structure
 
 ```
 src/
   app/          Expo Router routes (thin; one file per screen)
   screens/      Screen implementations
-  components/   Shared UI components (flash card, grade + pronunciation buttons)
+  components/   Shared UI components (flash card, grade + pronunciation buttons, progress track, SVG art)
+  theme.ts      Color, font and radius tokens
   lib/          Speech wrapper, study-session queue logic, display helpers
   data/words/   Starter vocabulary by CEFR level (a1.ts, a2.ts, b1.ts) + compact entry helpers
   types/        TypeScript types (Word, Grade)

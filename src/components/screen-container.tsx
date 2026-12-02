@@ -1,22 +1,24 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-export function ScreenContainer({ children }: { children: ReactNode }) {
+import { colors } from '@/theme';
+
+type Props = {
+  children: ReactNode;
+  edges?: Edge[];
+  style?: ViewStyle;
+};
+
+export function ScreenContainer({ children, edges, style }: Props) {
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.content}>{children}</View>
+    <SafeAreaView style={styles.safe} edges={edges}>
+      <View style={[styles.content, style]}>{children}</View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#fff' },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    gap: 12,
-  },
+  safe: { flex: 1, backgroundColor: colors.paper },
+  content: { flex: 1 },
 });
