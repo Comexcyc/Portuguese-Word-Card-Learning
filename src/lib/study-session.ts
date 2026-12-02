@@ -11,6 +11,24 @@ export type StudySession = {
   missedIds: string[];
 };
 
+/** Cards per round (product design: 15-20). */
+export const SESSION_SIZE = 20;
+
+/** Random sample of `size` distinct words (Fisher-Yates partial shuffle). */
+export function pickSessionWords(
+  words: Word[],
+  size: number = SESSION_SIZE,
+  random: () => number = Math.random,
+): Word[] {
+  const pool = [...words];
+  const count = Math.min(size, pool.length);
+  for (let i = 0; i < count; i++) {
+    const j = i + Math.floor(random() * (pool.length - i));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, count);
+}
+
 export function createSession(words: Word[]): StudySession {
   return { queue: [...words], total: words.length, step: 0, knownCount: 0, missedIds: [] };
 }

@@ -5,14 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FlashCard } from '@/components/flash-card';
 import { GradeButtons } from '@/components/grade-buttons';
-import { sampleWords } from '@/data/sample-words';
+import { words } from '@/data/words';
 import { stopSpeaking } from '@/lib/speech';
-import { createSession, gradeCurrent, isComplete } from '@/lib/study-session';
+import { createSession, gradeCurrent, isComplete, pickSessionWords } from '@/lib/study-session';
 import type { Grade } from '@/types/word';
 
 export function StudyScreen() {
   const router = useRouter();
-  const [session, setSession] = useState(() => createSession(sampleWords));
+  const [session, setSession] = useState(() => createSession(pickSessionWords(words)));
   const [flipped, setFlipped] = useState(false);
 
   useEffect(() => stopSpeaking, []);
@@ -25,7 +25,7 @@ export function StudyScreen() {
 
   const restart = useCallback(() => {
     setFlipped(false);
-    setSession(createSession(sampleWords));
+    setSession(createSession(pickSessionWords(words)));
   }, []);
 
   if (isComplete(session)) {
