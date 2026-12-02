@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { TilePattern } from '@/components/art';
 import { PronunciationButtons } from '@/components/pronunciation-buttons';
 import { frontText, posLabel } from '@/lib/word-display';
+import { colors, fonts, radii } from '@/theme';
 import type { Word } from '@/types/word';
 
 type Props = {
@@ -38,15 +40,21 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
           accessibilityLabel="翻面查看释义"
           style={StyleSheet.absoluteFill}
         />
+        <TileBand />
         <View pointerEvents="none" style={styles.textBlock}>
-          <Text style={styles.headword}>{frontText(word)}</Text>
-          {pos ? <Text style={styles.pos}>{pos}</Text> : null}
+          <View style={styles.tags}>
+            {word.cefr ? <Tag label={word.cefr} /> : null}
+            {pos ? <Tag label={pos} /> : null}
+          </View>
+          <Text style={styles.headword} adjustsFontSizeToFit numberOfLines={2}>
+            {frontText(word)}
+          </Text>
         </View>
         <View style={styles.audio}>
           <PronunciationButtons text={frontText(word)} />
         </View>
         <Text pointerEvents="none" style={styles.hint}>
-          点击卡片翻面 · Tap to flip
+          点击卡片翻面 · Toca para virar
         </Text>
       </Animated.View>
 
@@ -60,10 +68,15 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
           accessibilityLabel="翻回正面"
           style={StyleSheet.absoluteFill}
         />
+        <TileBand />
         <View pointerEvents="none" style={styles.textBlock}>
           <Text style={styles.meaningZh}>{word.meaningZh}</Text>
           <Text style={styles.meaningEn}>{word.meaningEn}</Text>
-          {word.example ? <Text style={styles.examplePt}>{word.example}</Text> : null}
+          {word.example ? (
+            <View style={styles.exampleBox}>
+              <Text style={styles.examplePt}>{word.example}</Text>
+            </View>
+          ) : null}
         </View>
         {word.example ? <PronunciationButtons text={word.example} /> : null}
       </Animated.View>
@@ -71,32 +84,78 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
   );
 }
 
+function TileBand() {
+  return (
+    <View pointerEvents="none" style={styles.band}>
+      <TilePattern width={800} height={BAND} size={BAND} />
+    </View>
+  );
+}
+
+function Tag({ label }: { label: string }) {
+  return (
+    <View style={styles.tag}>
+      <Text style={styles.tagLabel}>{label}</Text>
+    </View>
+  );
+}
+
+const BAND = 26;
+
 const styles = StyleSheet.create({
   wrapper: { flex: 1, width: '100%' },
   face: {
     ...StyleSheet.absoluteFill,
     backfaceVisibility: 'hidden',
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-    gap: 12,
-    borderRadius: 24,
-    backgroundColor: '#fff',
-    borderWidth: 1,
-    borderColor: '#D9E2EC',
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 3,
+    paddingHorizontal: 24,
+    paddingTop: BAND + 24,
+    paddingBottom: 24,
+    gap: 14,
+    borderRadius: radii.xl,
+    backgroundColor: colors.tile,
+    borderWidth: 2.5,
+    borderColor: colors.azulejo,
+    shadowColor: colors.azulejoDeep,
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
   },
-  back: { backgroundColor: '#F5FAFF' },
-  headword: { fontSize: 42, fontWeight: '700', textAlign: 'center', color: '#102A43' },
-  pos: { fontSize: 16, color: '#829AB1', fontStyle: 'italic' },
-  audio: { marginTop: 12 },
-  hint: { position: 'absolute', bottom: 18, fontSize: 13, color: '#9FB3C8' },
-  meaningZh: { fontSize: 34, fontWeight: '700', textAlign: 'center', color: '#102A43' },
-  meaningEn: { fontSize: 20, textAlign: 'center', color: '#486581' },
+  back: { backgroundColor: colors.azulejoMist },
+  band: { position: 'absolute', top: 0, left: 0, right: 0, height: BAND, overflow: 'hidden' },
+  tags: { flexDirection: 'row', gap: 8 },
+  tag: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 8,
+    backgroundColor: colors.custardSoft,
+    borderWidth: 1.5,
+    borderColor: colors.custard,
+  },
+  tagLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.caramel },
+  headword: {
+    fontFamily: fonts.displayBold,
+    fontSize: 46,
+    lineHeight: 54,
+    textAlign: 'center',
+    color: colors.azulejoDeep,
+  },
+  audio: { marginTop: 8 },
+  hint: { position: 'absolute', bottom: 16, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.inkFaint },
+  meaningZh: { fontFamily: fonts.displayBold, fontSize: 36, textAlign: 'center', color: colors.azulejoDeep },
+  meaningEn: { fontFamily: fonts.bodyMedium, fontSize: 20, textAlign: 'center', color: colors.inkSoft },
   textBlock: { alignItems: 'center', gap: 12 },
-  examplePt: { marginTop: 8, fontSize: 18, fontStyle: 'italic', textAlign: 'center', color: '#243B53' },
+  exampleBox: {
+    marginTop: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: radii.md,
+    backgroundColor: colors.tile,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.custard,
+  },
+  examplePt: { fontFamily: fonts.bodyItalic, fontSize: 18, lineHeight: 25, textAlign: 'center', color: colors.ink },
 });
