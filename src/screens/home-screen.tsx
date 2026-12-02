@@ -2,7 +2,7 @@ import { Link } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 
 import { ScreenContainer } from '@/components/screen-container';
-import { sampleWords } from '@/data/sample-words';
+import { words } from '@/data/words';
 
 export function HomeScreen() {
   return (
@@ -14,7 +14,7 @@ export function HomeScreen() {
         开始学习 · Start studying
       </Link>
       <Text style={styles.meta}>
-        {sampleWords.length} sample words loaded · 已载入 {sampleWords.length} 个示例单词
+        {words.length} words loaded · 已载入 {words.length} 个单词
       </Text>
     </ScreenContainer>
   );
