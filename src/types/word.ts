@@ -1,0 +1,17 @@
+export type PartOfSpeech = 'noun' | 'verb' | 'adjective' | 'adverb' | 'other';
+
+export type Word = {
+  id: string;
+  /** European Portuguese (pt-PT) headword. */
+  pt: string;
+  partOfSpeech: PartOfSpeech;
+  /** Simplified Chinese meaning. */
+  meaningZh: string;
+  /** English meaning. */
+  meaningEn: string;
+  /** Example sentence in pt-PT. */
+  example?: string;
+};
+
+/** v1 grading: two buttons (不认识 / 认识). Anki-style grades may be added later. */
+export type Grade = 'unknown' | 'known';
