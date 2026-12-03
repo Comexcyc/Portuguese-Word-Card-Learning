@@ -2,7 +2,7 @@
 
 Flashcard app for learning European Portuguese (pt-PT) vocabulary. UI and word meanings are mixed Simplified Chinese + English. Built with React Native + Expo (TypeScript) and Expo Router.
 
-Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session built from that deck of the starter vocabulary (~1,550 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and four-level grading (完全不会 / 有点印象 / 比较熟 / 很熟). The card back shows the pt-PT example sentence with its Chinese and English translation underneath. 完全不会 cards return to the end of the queue. Progress is saved offline in on-device SQLite with a simple review schedule (see **Progress & review schedule**).
+Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session built from that deck of the starter vocabulary (~1,550 pt-PT words, CEFR A1–B1): tap to flip, pre-recorded pt-PT pronunciation of the word and example sentence at 1.0x / 0.75x (bundled MP3s played with `expo-audio`; `expo-speech` system TTS only as a fallback, see **Pronunciation audio**), and four-level grading (完全不会 / 有点印象 / 比较熟 / 很熟). The card back shows the pt-PT example sentence with its Chinese and English translation underneath. 完全不会 cards return to the end of the queue. Progress is saved offline in on-device SQLite with a simple review schedule (see **Progress & review schedule**).
 
 ## Run
 
@@ -21,7 +21,7 @@ Then:
 
 Shortcuts: `npm run android`, `npm run ios`, `npm run web`.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm test` (review-schedule and session-picking unit tests), `npm run validate:words` (vocabulary data sanity checks).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (review-schedule, session-picking and audio-coverage unit tests), `npm run validate:words` (vocabulary data sanity checks).
 
 ## Android APK (安装到安卓手机)
 
@@ -82,12 +82,36 @@ src/
   screens/      Screen implementations
   components/   Shared UI components (flash card, grade + pronunciation buttons, progress track, SVG art)
   theme.ts      Color, font and radius tokens
-  lib/          Speech wrapper, study-session queue + due/new picking, SRS schedule (`srs.ts`), SQLite progress store, deck selection, display helpers
+  lib/          Audio playback (bundled clips + TTS fallback, `speech.ts`), clip lookup, study-session queue + due/new picking, SRS schedule (`srs.ts`), SQLite progress store, deck selection, display helpers
   data/word-emoji.ts   Memory-cue emoji per word id (card-back visuals)
+  data/audio-clips.ts  GENERATED word id -> bundled clip map (see Pronunciation audio)
   data/words/   Starter vocabulary by CEFR level (a1.ts, a2.ts, b1.ts), compact entry helpers, scenes.ts (scene decks)
   types/        TypeScript types (Word, Grade, Progress)
 assets/         Icons and splash images
+  audio/        GENERATED pt-PT clips: words/<id>.mp3, examples/<id>.mp3, manifest.json
+scripts/audio/  Offline clip generator (Piper + ffmpeg)
 ```
+
+## Pronunciation audio
+
+The Android system TTS voice for pt-PT does not sound like the iPhone one, so every card ships with **pre-recorded European Portuguese audio**. It is fully offline and needs no API keys or network at runtime.
+
+- **Coverage**: 1,548 / 1,548 words (the front-of-card text, i.e. the lemma with its article for nouns, e.g. "a casa") and 1,548 / 1,548 example sentences. Clips are stored by word id: `assets/audio/words/<id>.mp3`, `assets/audio/examples/<id>.mp3`.
+- **Size**: 10.2 MB total (words 3.7 MB, examples 6.5 MB), mono 22.05 kHz MP3 at 24 kbps. MP3 does not compress further, so the APK grows by about 10 MB.
+- **Playback**: `src/lib/speech.ts` plays a clip with `expo-audio` (`createAudioPlayer`); 0.75x uses `playbackRate` with pitch correction, so the slow take keeps the same voice. The word and example speak buttons in `components/flash-card.tsx` look the clip up by word id (`lib/audio-clips.ts`). If a word has no clip (or playback throws) it falls back to the system voice via `expo-speech` (`pt-PT`, same rates).
+- **Voice**: [Piper](https://github.com/OHF-Voice/piper1-gpl) `pt_PT-tugão-medium` (single speaker, trained on a CC0 dataset; model from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_PT/tug%C3%A3o/medium), sha256 `f90d87ef…451219`, 63 MB, downloaded once into `.cache/piper/`, git-ignored). Phonemes come from the espeak-ng voice `pt`, which is European Portuguese. It is a neural TTS, so a few words may still sound slightly off; re-record or override those if you notice.
+- **Encoding**: ffmpeg `libmp3lame`, mono, 22.05 kHz, 24 kbps CBR; leading/trailing silence trimmed; `loudnorm` to about -18 LUFS so clips have even volume. Dialogue dashes (`—`) in examples are replaced by spaces before synthesis.
+
+### Regenerate
+
+Needs Python 3.9+, `ffmpeg` (with libmp3lame), Node (already required by the app) and network access for the first voice download.
+
+```bash
+pip install -r scripts/audio/requirements.txt      # piper-tts==1.8.0
+npm run audio:generate                              # or: python3 scripts/audio/generate_audio.py
+```
+
+It reads the vocabulary from `src/data/words` (`scripts/audio/export-words.mjs`), records only new or changed words/examples (input hashes are kept in `assets/audio/manifest.json`), deletes clips for removed words, and rewrites `src/data/audio-clips.ts`. A full run takes about four minutes on 4 cores. Options: `--force` (re-record everything), `--limit N` (smoke test, leaves manifest untouched), `--jobs N`. Change `RECIPE` in the script when changing voice or encoder settings so everything is re-recorded. After adding or editing words, run `npm run audio:generate`, then `npm test` (checks every word and example has a clip file and the manifest matches).
 
 ## Card-back visual cues
 
