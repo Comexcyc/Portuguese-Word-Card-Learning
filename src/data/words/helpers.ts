@@ -25,6 +25,7 @@ const ID_OVERRIDES: Record<string, string> = {
   'porquê': 'porque-why',
   'avô': 'avo-grandfather',
   'avó': 'avo-grandmother',
+  pais: 'pais-parents',
 };
 
 function make(

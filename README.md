@@ -2,7 +2,7 @@
 
 Flashcard app for learning European Portuguese (pt-PT) vocabulary. UI and word meanings are mixed Simplified Chinese + English. Built with React Native + Expo (TypeScript) and Expo Router.
 
-Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session built from that deck of the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and four-level grading (完全不会 / 有点印象 / 比较熟 / 很熟). The card back shows the pt-PT example sentence with its Chinese and English translation underneath. 完全不会 cards return to the end of the queue. Progress is saved offline in on-device SQLite with a simple review schedule (see **Progress & review schedule**).
+Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session built from that deck of the starter vocabulary (~1,550 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and four-level grading (完全不会 / 有点印象 / 比较熟 / 很熟). The card back shows the pt-PT example sentence with its Chinese and English translation underneath. 完全不会 cards return to the end of the queue. Progress is saved offline in on-device SQLite with a simple review schedule (see **Progress & review schedule**).
 
 ## Run
 
