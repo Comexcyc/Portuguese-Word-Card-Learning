@@ -1,22 +1,24 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { TilePattern } from '@/components/art';
 import { FlashCard } from '@/components/flash-card';
 import { GradeButtons } from '@/components/grade-buttons';
 import { ProgressTrack } from '@/components/progress-track';
 import { ScreenContainer } from '@/components/screen-container';
-import { words } from '@/data/words';
+import { ALL_DECK, getDeck, getSceneDeck } from '@/lib/decks';
 import { stopSpeaking } from '@/lib/speech';
 import { createSession, gradeCurrent, isComplete, pickSessionWords } from '@/lib/study-session';
 import { SummaryView } from '@/screens/summary-view';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, radii } from '@/theme';
 import type { Grade } from '@/types/word';
 
 export function StudyScreen() {
   const router = useRouter();
-  const [session, setSession] = useState(() => createSession(pickSessionWords(words)));
+  const { deck: deckParam } = useLocalSearchParams<{ deck?: string }>();
+  const deck = getDeck(deckParam);
+  const [session, setSession] = useState(() => createSession(pickSessionWords(deck.words)));
   const [flipped, setFlipped] = useState(false);
 
   useEffect(() => stopSpeaking, []);
@@ -29,8 +31,24 @@ export function StudyScreen() {
 
   const restart = useCallback(() => {
     setFlipped(false);
-    setSession(createSession(pickSessionWords(words)));
-  }, []);
+    setSession(createSession(pickSessionWords(deck.words)));
+  }, [deck]);
+
+  if (deck.words.length === 0) {
+    return (
+      <ScreenContainer edges={['bottom', 'left', 'right']}>
+        <TileStrip />
+        <View style={styles.empty}>
+          <Text style={styles.emptyEmoji}>{deck.emoji}</Text>
+          <Text style={styles.emptyTitle}>这个卡组还没有单词</Text>
+          <Text style={styles.emptySub}>Ainda não há palavras · 换一个场景试试</Text>
+          <Pressable accessibilityRole="button" style={styles.emptyButton} onPress={() => router.back()}>
+            <Text style={styles.emptyButtonLabel}>返回选择场景 · Voltar</Text>
+          </Pressable>
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   if (isComplete(session)) {
     return (
@@ -45,12 +63,22 @@ export function StudyScreen() {
 
   const word = session.queue[0];
   const done = session.knownCount;
+  const sceneDeck = deck.id === ALL_DECK ? getSceneDeck(word.scene) : undefined;
 
   return (
     <ScreenContainer edges={['bottom', 'left', 'right']}>
       <TileStrip />
       <View style={styles.container}>
         <ProgressTrack done={done} total={session.total} />
+        {sceneDeck ? (
+          <View style={styles.deckRow}>
+            <View style={[styles.chip, { backgroundColor: sceneDeck.tint, borderColor: sceneDeck.accent }]}>
+              <Text style={styles.chipLabel}>
+                {sceneDeck.emoji} {sceneDeck.zh}
+              </Text>
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.cardArea}>
           <FlashCard
@@ -80,6 +108,24 @@ function TileStrip() {
 const styles = StyleSheet.create({
   strip: { height: 14, overflow: 'hidden' },
   container: { flex: 1, padding: 20, gap: 14 },
+  deckRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  chip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: radii.lg, borderWidth: 1.5 },
+  chipLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.azulejoDeep },
   cardArea: { flex: 1 },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
+  emptyEmoji: { fontSize: 56 },
+  emptyTitle: { fontFamily: fonts.displayBold, fontSize: 24, color: colors.azulejoDeep },
+  emptySub: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.inkSoft, textAlign: 'center' },
+  emptyButton: {
+    marginTop: 16,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderRadius: radii.lg,
+    backgroundColor: colors.azulejo,
+    borderBottomWidth: 5,
+    borderBottomColor: colors.azulejoDeep,
+  },
+  emptyButtonLabel: { fontFamily: fonts.displayBold, fontSize: 18, color: '#fff' },
   prompt: { textAlign: 'center', fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.inkSoft },
 });
