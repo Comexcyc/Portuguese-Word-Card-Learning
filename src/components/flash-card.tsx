@@ -4,6 +4,7 @@ import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from
 import { TilePattern } from '@/components/art';
 import { PronunciationButtons } from '@/components/pronunciation-buttons';
 import { WordVisual } from '@/components/word-visual';
+import { getExampleClip, getWordClip } from '@/lib/audio-clips';
 import { frontText, posLabel } from '@/lib/word-display';
 import { colors, fonts, radii } from '@/theme';
 import type { Word } from '@/types/word';
@@ -54,7 +55,7 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
           </Text>
         </View>
         <View style={styles.audio}>
-          <PronunciationButtons text={frontText(word)} />
+          <PronunciationButtons text={frontText(word)} clip={getWordClip(word.id)} />
         </View>
         <Text pointerEvents="none" style={styles.hint}>
           点击卡片翻面 · Toca para virar
@@ -84,7 +85,7 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
             </View>
           ) : null}
         </View>
-        {word.example ? <PronunciationButtons text={word.example} /> : null}
+        {word.example ? <PronunciationButtons text={word.example} clip={getExampleClip(word.id)} /> : null}
       </Animated.View>
     </View>
   );

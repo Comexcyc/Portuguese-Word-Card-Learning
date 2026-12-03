@@ -8,7 +8,8 @@ const RATES: { rate: SpeechRate; label: string }[] = [
   { rate: 0.75, label: '🐢 慢速 0.75x' },
 ];
 
-export function PronunciationButtons({ text }: { text: string }) {
+/** `clip` is the bundled pt-PT recording; without it the system voice reads `text`. */
+export function PronunciationButtons({ text, clip }: { text: string; clip?: number }) {
   return (
     <View style={styles.row}>
       {RATES.map(({ rate, label }) => (
@@ -16,7 +17,7 @@ export function PronunciationButtons({ text }: { text: string }) {
           key={rate}
           accessibilityRole="button"
           accessibilityLabel={`朗读 ${rate}x`}
-          onPress={() => speakPortuguese(text, rate)}
+          onPress={() => speakPortuguese(text, rate, clip)}
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}
         >
           <Text style={styles.label}>{label}</Text>
