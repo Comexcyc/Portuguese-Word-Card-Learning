@@ -16,7 +16,7 @@ for (const file of readdirSync(srcDir).filter((f) => f.endsWith('.ts'))) {
   writeFileSync(join(outDir, file.replace(/\.ts$/, '.js')), js);
 }
 
-const { words } = await import(pathToFileURL(join(outDir, 'index.js')).href);
+const { words, SCENES, sceneWordIdLists } = await import(pathToFileURL(join(outDir, 'index.js')).href);
 const errors = [];
 const ids = new Set();
 const keys = new Set();
@@ -35,8 +35,31 @@ for (const w of words) {
   if (brazilianOnly.includes(w.pt)) errors.push(`Brazilian-only form: ${w.pt}`);
 }
 
+const MIN_SCENE_WORDS = 10;
+const wordIds = new Set(words.map((w) => w.id));
+const sceneIds = new Set(SCENES.map((s) => s.id));
+const sceneOfId = new Map();
+for (const [scene, list] of Object.entries(sceneWordIdLists)) {
+  if (!sceneIds.has(scene)) errors.push(`scene list without definition: ${scene}`);
+  for (const id of list) {
+    if (!wordIds.has(id)) errors.push(`scene ${scene}: unknown word id ${id}`);
+    if (sceneOfId.has(id)) errors.push(`word ${id} in two scenes: ${sceneOfId.get(id)}, ${scene}`);
+    sceneOfId.set(id, scene);
+  }
+}
+for (const scene of SCENES) {
+  const list = sceneWordIdLists[scene.id] ?? [];
+  if (list.length < MIN_SCENE_WORDS) errors.push(`scene ${scene.id} has ${list.length} words (min ${MIN_SCENE_WORDS})`);
+  if (!scene.zh || !scene.pt || !scene.emoji) errors.push(`scene ${scene.id} missing label`);
+}
+for (const w of words) {
+  if (w.scene !== sceneOfId.get(w.id)) errors.push(`scene tag mismatch: ${w.id}`);
+}
+
 const by = (f) => words.reduce((m, w) => ((m[f(w)] = (m[f(w)] ?? 0) + 1), m), {});
 console.log(`${words.length} words`, by((w) => w.cefr), by((w) => w.partOfSpeech));
+const sceneCounts = SCENES.map((s) => `${s.id}=${words.filter((w) => w.scene === s.id).length}`);
+console.log(`scenes: ${sceneCounts.join(' ')} general=${words.filter((w) => !w.scene).length}`);
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);

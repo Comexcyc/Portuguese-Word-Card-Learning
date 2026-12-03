@@ -1,9 +1,12 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Estrela, PastelDeNata, Sardinha, TilePattern, Wave } from '@/components/art';
+import { DeckPicker } from '@/components/deck-picker';
 import { ScreenContainer } from '@/components/screen-container';
 import { words } from '@/data/words';
+import { ALL_DECK, type DeckId, decks, getDeck } from '@/lib/decks';
 import { SESSION_SIZE } from '@/lib/study-session';
 import { colors, fonts, radii } from '@/theme';
 
@@ -11,63 +14,71 @@ import { colors, fonts, radii } from '@/theme';
 export function HomeScreen() {
   const router = useRouter();
   const { width, height } = useWindowDimensions();
-  const heroHeight = Math.max(250, Math.min(340, Math.round(height * 0.36)));
+  const heroHeight = Math.max(210, Math.min(280, Math.round(height * 0.3)));
+  const [deckId, setDeckId] = useState<DeckId>(ALL_DECK);
+  const deck = getDeck(deckId);
+  const count = deck.words.length;
+  const canStart = count > 0;
+  const roundSize = Math.min(SESSION_SIZE, count);
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']}>
-      <View style={[styles.hero, { width, height: heroHeight }]}>
-        <TilePattern width={width} height={heroHeight} />
-        <View pointerEvents="none" style={styles.heroWash} />
-        <View style={styles.arch}>
-          <PastelDeNata size={132} />
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        <View style={[styles.hero, { width, height: heroHeight }]}>
+          <TilePattern width={width} height={heroHeight} />
+          <View pointerEvents="none" style={styles.heroWash} />
+          <View style={styles.arch}>
+            <PastelDeNata size={112} />
+          </View>
+          <View pointerEvents="none" style={[styles.deco, { left: 22, top: 30 }]}>
+            <Estrela size={26} />
+          </View>
+          <View pointerEvents="none" style={[styles.deco, { right: 24, top: 50 }]}>
+            <Estrela size={20} color={colors.custard} />
+          </View>
+          <View pointerEvents="none" style={[styles.deco, { left: 18, bottom: 36 }]}>
+            <Sardinha size={54} />
+          </View>
+          <View pointerEvents="none" style={[styles.deco, { right: 16, bottom: 46 }]}>
+            <Sardinha size={44} flip color="#9CC6EE" />
+          </View>
+          <View pointerEvents="none" style={styles.wave}>
+            <Wave width={width} />
+          </View>
         </View>
-        <View pointerEvents="none" style={[styles.deco, { left: 22, top: 40 }]}>
-          <Estrela size={26} />
-        </View>
-        <View pointerEvents="none" style={[styles.deco, { right: 24, top: 64 }]}>
-          <Estrela size={20} color={colors.custard} />
-        </View>
-        <View pointerEvents="none" style={[styles.deco, { left: 18, bottom: 40 }]}>
-          <Sardinha size={54} />
-        </View>
-        <View pointerEvents="none" style={[styles.deco, { right: 16, bottom: 52 }]}>
-          <Sardinha size={44} flip color="#9CC6EE" />
-        </View>
-        <View pointerEvents="none" style={styles.wave}>
-          <Wave width={width} />
-        </View>
-      </View>
 
-      <View style={styles.body}>
-        <Text style={styles.greeting}>Olá! 👋</Text>
-        <Text style={styles.title}>Portuguese Word Card</Text>
-        <Text style={styles.titleZh}>葡语单词卡</Text>
-        <Text style={styles.tagline}>像吃蛋挞一样，一口一个单词 · 欧洲葡语 pt-PT</Text>
+        <View style={styles.body}>
+          <Text style={styles.greeting}>Olá! 👋</Text>
+          <Text style={styles.title}>Portuguese Word Card</Text>
+          <Text style={styles.titleZh}>葡语单词卡</Text>
+          <Text style={styles.tagline}>
+            像吃蛋挞一样，一口一个单词 · 欧洲葡语 pt-PT · {words.length} 词
+          </Text>
+        </View>
 
+        <DeckPicker decks={decks} selected={deck.id} onSelect={setDeckId} />
+        <View pointerEvents="none" style={styles.tileFooter}>
+          <TilePattern width={width} height={18} size={18} />
+        </View>
+      </ScrollView>
+
+      <View style={styles.bar}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push('/study')}
-          style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
+          accessibilityState={{ disabled: !canStart }}
+          disabled={!canStart}
+          onPress={() => router.push({ pathname: '/study', params: { deck: deck.id } })}
+          style={({ pressed }) => [styles.cta, !canStart && styles.ctaDisabled, pressed && styles.ctaPressed]}
         >
           <Text style={styles.ctaLabel}>Vamos lá! 开始学习</Text>
-          <Text style={styles.ctaSub}>Start studying · {SESSION_SIZE} 张卡片一组</Text>
+          <Text style={styles.ctaSub}>
+            {canStart
+              ? `${deck.emoji} ${deck.zh} · ${count} 词${
+                  count < SESSION_SIZE ? ' · 一轮学完' : ` · ${roundSize} 张一组`
+                }`
+              : `${deck.emoji} ${deck.zh} 暂无单词 · 请换一个场景`}
+          </Text>
         </Pressable>
-
-        <View style={styles.stats}>
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>{words.length}</Text>
-            <Text style={styles.statLabel}>palavras · 单词</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>A1–B1</Text>
-            <Text style={styles.statLabel}>níveis · 等级</Text>
-          </View>
-        </View>
-      </View>
-
-      <View pointerEvents="none" style={styles.footer}>
-        <TilePattern width={width} height={18} size={18} />
       </View>
     </ScreenContainer>
   );
@@ -77,14 +88,14 @@ const styles = StyleSheet.create({
   hero: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   heroWash: { ...StyleSheet.absoluteFill, backgroundColor: '#fff', opacity: 0.55 },
   arch: {
-    width: 190,
-    height: 196,
+    width: 160,
+    height: 166,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 24,
+    paddingTop: 20,
     backgroundColor: colors.tile,
-    borderTopLeftRadius: 95,
-    borderTopRightRadius: 95,
+    borderTopLeftRadius: 80,
+    borderTopRightRadius: 80,
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     borderWidth: 3,
@@ -93,7 +104,7 @@ const styles = StyleSheet.create({
   },
   deco: { position: 'absolute' },
   wave: { position: 'absolute', bottom: -1, left: 0 },
-  body: { flex: 1, alignItems: 'center', paddingHorizontal: 24, gap: 4 },
+  body: { alignItems: 'center', paddingHorizontal: 24, gap: 4 },
   greeting: { fontFamily: fonts.displayMedium, fontSize: 20, color: colors.caramel },
   title: { fontFamily: fonts.displayBold, fontSize: 30, color: colors.azulejoDeep, textAlign: 'center' },
   titleZh: { fontFamily: fonts.display, fontSize: 24, color: colors.azulejo, textAlign: 'center' },
@@ -104,34 +115,29 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
     textAlign: 'center',
   },
-  cta: {
-    marginTop: 22,
-    alignSelf: 'stretch',
+  scroll: { paddingBottom: 24, gap: 16 },
+  tileFooter: { height: 18, marginTop: 8 },
+  bar: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 8,
+    backgroundColor: colors.paper,
+    borderTopWidth: 1.5,
+    borderTopColor: colors.line,
     alignItems: 'center',
-    paddingVertical: 16,
+  },
+  cta: {
+    alignSelf: 'stretch',
+    maxWidth: 520,
+    alignItems: 'center',
+    paddingVertical: 14,
     borderRadius: radii.lg,
     backgroundColor: colors.azulejo,
     borderBottomWidth: 5,
     borderBottomColor: colors.azulejoDeep,
   },
+  ctaDisabled: { backgroundColor: colors.inkFaint, borderBottomColor: colors.inkSoft },
   ctaPressed: { transform: [{ translateY: 2 }], borderBottomWidth: 3 },
-  ctaLabel: { fontFamily: fonts.displayBold, fontSize: 24, color: '#fff' },
+  ctaLabel: { fontFamily: fonts.displayBold, fontSize: 22, color: '#fff' },
   ctaSub: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.azulejoSoft, marginTop: 2 },
-  stats: {
-    marginTop: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignSelf: 'stretch',
-    borderRadius: radii.md,
-    backgroundColor: colors.custardSoft,
-    borderWidth: 1.5,
-    borderColor: colors.custard,
-  },
-  stat: { flex: 1, alignItems: 'center' },
-  statNumber: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.caramel },
-  statLabel: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.inkSoft },
-  statDivider: { width: 1.5, height: 30, backgroundColor: colors.custard },
-  footer: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 18 },
 });

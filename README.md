@@ -2,7 +2,7 @@
 
 Flashcard app for learning European Portuguese (pt-PT) vocabulary. UI and word meanings are mixed Simplified Chinese + English. Built with React Native + Expo (TypeScript) and Expo Router.
 
-Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> **开始学习** opens a 20-card flashcard session drawn at random from the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). 不认识 cards return to the end of the queue. Progress is in-memory only (no SRS/SQLite yet); Anki-style grading comes later.
+Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session drawn at random from that deck of the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). 不认识 cards return to the end of the queue. Progress is in-memory only (no SRS/SQLite yet); Anki-style grading comes later.
 
 ## Run
 
@@ -40,8 +40,8 @@ src/
   screens/      Screen implementations
   components/   Shared UI components (flash card, grade + pronunciation buttons, progress track, SVG art)
   theme.ts      Color, font and radius tokens
-  lib/          Speech wrapper, study-session queue logic, display helpers
-  data/words/   Starter vocabulary by CEFR level (a1.ts, a2.ts, b1.ts) + compact entry helpers
+  lib/          Speech wrapper, study-session queue logic, deck selection, display helpers
+  data/words/   Starter vocabulary by CEFR level (a1.ts, a2.ts, b1.ts), compact entry helpers, scenes.ts (scene decks)
   types/        TypeScript types (Word, Grade)
 assets/         Icons and splash images
 ```
@@ -49,3 +49,7 @@ assets/         Icons and splash images
 ## Vocabulary data
 
 Words live in `src/data/words/{a1,a2,b1}.ts` as compact tuples (`[pt, 中文, English, example]`, nouns also carry `o`/`a`) expanded by `helpers.ts` into `Word` objects. The locale is European Portuguese (pt-PT): `comboio`, `autocarro`, `telemóvel`, `pequeno-almoço`, `casa de banho`, post-verbal clitics (`dá-me`), `estar a + infinitive`, AO90 spelling. CEFR levels are approximate groupings. `npm run validate:words` checks for duplicate ids, missing fields/examples, nouns without articles and a few Brazilian-only forms.
+
+## Scene decks
+
+`src/data/words/scenes.ts` defines 17 everyday scenes (问候寒暄, 家居生活, 超市, 饭店/餐厅, 逛街购物, 城市问路, 出行旅行, 职场工作, 学习语言, 身体健康, 自然天气, 时间日期, 数字颜色, 休闲娱乐, 手机网络, 情绪性格, 家人朋友) and maps word ids to exactly one primary scene (`Word.scene`). Words that do not fit a concrete scene (pronouns, connectors, abstract nouns, most adverbs...) stay in the **通用词汇** pool. `src/lib/decks.ts` builds the decks (全部混合, each scene, 通用词汇); the home screen selection is passed to `/study?deck=<id>`. Empty decks are disabled on the home screen (and show an empty state if opened by URL); decks smaller than a round study all their words in one round. `npm run validate:words` also checks scene ids exist, no word is in two scenes, tags match the lists, and every scene has at least 10 words.
