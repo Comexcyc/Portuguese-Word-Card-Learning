@@ -139,7 +139,7 @@ export function StudyScreen() {
           />
         </View>
 
-        <Text style={styles.prompt}>{flipped ? '你认识这个词吗？' : '先回想，再翻面核对'}</Text>
+        <Text style={styles.prompt}>{flipped ? '这个词你记得多牢？' : '先回想，再翻面核对'}</Text>
         <GradeButtons disabled={!flipped} onGrade={onGrade} />
       </View>
     </ScreenContainer>

@@ -47,8 +47,8 @@ export type Word = {
   exampleEn?: string;
 };
 
-/** v1 grading: two buttons (不认识 / 认识). Anki-style grades may be added later. */
-export type Grade = 'unknown' | 'known';
+/** Four-level familiarity grade, easiest last: 完全不会 / 有点印象 / 比较熟 / 很熟 (Anki: Again / Hard / Good / Easy). */
+export type Grade = 'again' | 'hard' | 'good' | 'easy';
 
 export type ProgressStatus = 'new' | 'learning' | 'review' | 'mastered';
 
@@ -65,6 +65,8 @@ export type Progress = {
   nextReviewAt: number;
   lastReviewedAt: number;
   lastGrade: Grade;
+  /** Reviews graded 有点印象 or better. */
   knownCount: number;
+  /** Reviews graded 完全不会 (lapses). */
   unknownCount: number;
 };

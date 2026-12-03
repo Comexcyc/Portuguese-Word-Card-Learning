@@ -13,10 +13,17 @@ type Row = {
   interval_days: number;
   next_review_at: number;
   last_reviewed_at: number;
-  last_grade: Grade;
+  last_grade: Grade | 'known' | 'unknown';
   known_count: number;
   unknown_count: number;
 };
+
+/** Rows written before four-level grading stored 'known' / 'unknown'. */
+function normalizeGrade(g: Row['last_grade']): Grade {
+  if (g === 'known') return 'good';
+  if (g === 'unknown') return 'again';
+  return g;
+}
 
 function fromRow(r: Row): Progress {
   return {
@@ -27,7 +34,7 @@ function fromRow(r: Row): Progress {
     intervalDays: r.interval_days,
     nextReviewAt: r.next_review_at,
     lastReviewedAt: r.last_reviewed_at,
-    lastGrade: r.last_grade,
+    lastGrade: normalizeGrade(r.last_grade),
     knownCount: r.known_count,
     unknownCount: r.unknown_count,
   };

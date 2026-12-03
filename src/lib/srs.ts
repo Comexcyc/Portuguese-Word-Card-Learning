@@ -4,13 +4,20 @@ import type { Grade, Progress, ProgressStatus } from '../types/word';
 export const BOX_INTERVAL_DAYS = [0, 1, 3, 7, 14, 30] as const;
 export const MAX_BOX = BOX_INTERVAL_DAYS.length - 1;
 
-/** A missed word comes back after this long, so it is due again in the next session. */
+/** A 完全不会 word comes back after this long, so it is due again in the next session. */
 export const RETRY_DELAY_MS = 10 * 60 * 1000;
+
+/** First box reached from box 0 (new or just missed) for each passing grade. */
+const BOX_FROM_ZERO = { hard: 1, good: 2, easy: 3 } as const;
+/** Boxes gained from box 1+ (hard stays put). */
+const BOX_GAIN = { hard: 0, good: 1, easy: 2 } as const;
+/** 有点印象 reviews again after half the box interval. */
+const HARD_INTERVAL_FACTOR = 0.5;
 
 export const DEFAULT_EASE = 2.5;
 export const MIN_EASE = 1.3;
-const EASE_GAIN_KNOWN = 0.05;
-const EASE_LOSS_UNKNOWN = 0.15;
+export const MAX_EASE = 3;
+const EASE_DELTA: Record<Grade, number> = { again: -0.2, hard: -0.15, good: 0, easy: 0.1 };
 
 function startOfLocalDay(ms: number, addDays: number): number {
   const d = new Date(ms);
@@ -26,10 +33,14 @@ function statusForBox(box: number): ProgressStatus {
 }
 
 /**
- * Two-button Leitner schedule with a light SM-2 ease factor.
- * 不认识 drops to box 0 and returns in 10 minutes; 认识 moves up one box and the interval is
- * the box's base days scaled by ease / 2.5 (struggling words come back a little sooner).
- * Day-based reviews are due from local midnight of the due date, so "today's reviews" is stable.
+ * Four-grade Leitner schedule with a light SM-2 ease factor.
+ * - 完全不会 (again): box 0, due in 10 minutes, ease -0.2.
+ * - 有点印象 (hard): box stays (at least 1), next review after half the box interval, ease -0.15.
+ * - 比较熟 (good): box +1.
+ * - 很熟 (easy): box +2, ease +0.1.
+ * From box 0 (new or just missed) 有点印象 / 比较熟 / 很熟 go to 1 / 3 / 7 days.
+ * Day intervals are the box's base days scaled by ease / 2.5 (min 1 day) and are due from
+ * local midnight of the due date, so "today's reviews" is stable.
  */
 export function applyGrade(prev: Progress | undefined, wordId: string, grade: Grade, now: number): Progress {
   const base: Progress = prev ?? {
@@ -44,24 +55,28 @@ export function applyGrade(prev: Progress | undefined, wordId: string, grade: Gr
     knownCount: 0,
     unknownCount: 0,
   };
+  const easeFactor = Math.min(MAX_EASE, Math.max(MIN_EASE, base.easeFactor + EASE_DELTA[grade]));
 
-  if (grade === 'unknown') {
+  if (grade === 'again') {
     return {
       ...base,
       status: 'learning',
       box: 0,
-      easeFactor: Math.max(MIN_EASE, base.easeFactor - EASE_LOSS_UNKNOWN),
+      easeFactor,
       intervalDays: 0,
       nextReviewAt: now + RETRY_DELAY_MS,
       lastReviewedAt: now,
-      lastGrade: 'unknown',
+      lastGrade: grade,
       unknownCount: base.unknownCount + 1,
     };
   }
 
-  const box = Math.min(MAX_BOX, base.box + 1);
-  const easeFactor = Math.min(DEFAULT_EASE, base.easeFactor + EASE_GAIN_KNOWN);
-  const intervalDays = Math.max(1, Math.round((BOX_INTERVAL_DAYS[box] * easeFactor) / DEFAULT_EASE));
+  const box =
+    base.box === 0
+      ? BOX_FROM_ZERO[grade]
+      : Math.min(MAX_BOX, Math.max(1, base.box + BOX_GAIN[grade]));
+  const factor = grade === 'hard' ? HARD_INTERVAL_FACTOR : 1;
+  const intervalDays = Math.max(1, Math.round((BOX_INTERVAL_DAYS[box] * factor * easeFactor) / DEFAULT_EASE));
   return {
     ...base,
     status: statusForBox(box),
@@ -70,7 +85,7 @@ export function applyGrade(prev: Progress | undefined, wordId: string, grade: Gr
     intervalDays,
     nextReviewAt: startOfLocalDay(now, intervalDays),
     lastReviewedAt: now,
-    lastGrade: 'known',
+    lastGrade: grade,
     knownCount: base.knownCount + 1,
   };
 }

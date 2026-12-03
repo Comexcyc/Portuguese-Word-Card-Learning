@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { GRADES } from '@/lib/grades';
 import { colors, fonts, radii } from '@/theme';
 import type { Grade } from '@/types/word';
 
@@ -8,38 +9,54 @@ type Props = {
   onGrade: (grade: Grade) => void;
 };
 
+const TONES: Record<Grade, { bg: string; edge: string }> = {
+  again: { bg: colors.coral, edge: '#C24A35' },
+  hard: { bg: '#E59A36', edge: '#B86F1A' },
+  good: { bg: colors.sea, edge: '#0F7A6A' },
+  easy: { bg: colors.azulejo, edge: colors.azulejoDeep },
+};
+
 export function GradeButtons({ disabled, onGrade }: Props) {
   return (
     <View style={styles.row}>
-      <Pressable
-        accessibilityRole="button"
-        disabled={disabled}
-        onPress={() => onGrade('unknown')}
-        style={({ pressed }) => [styles.button, styles.unknown, disabled && styles.disabled, pressed && styles.pressed]}
-      >
-        <Text style={styles.label}>不认识</Text>
-        <Text style={styles.sub}>Ainda não · Again</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        disabled={disabled}
-        onPress={() => onGrade('known')}
-        style={({ pressed }) => [styles.button, styles.known, disabled && styles.disabled, pressed && styles.pressed]}
-      >
-        <Text style={styles.label}>认识</Text>
-        <Text style={styles.sub}>Já sei · Good</Text>
-      </Pressable>
+      {GRADES.map(({ grade, zh, sub }) => (
+        <Pressable
+          key={grade}
+          accessibilityRole="button"
+          accessibilityLabel={`${zh} ${sub}`}
+          disabled={disabled}
+          onPress={() => onGrade(grade)}
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: TONES[grade].bg, borderBottomColor: TONES[grade].edge },
+            disabled && styles.disabled,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit>
+            {zh}
+          </Text>
+          <Text style={styles.sub} numberOfLines={1}>
+            {sub}
+          </Text>
+        </Pressable>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 14, width: '100%' },
-  button: { flex: 1, paddingVertical: 16, borderRadius: radii.md, alignItems: 'center', borderBottomWidth: 4 },
-  unknown: { backgroundColor: colors.coral, borderBottomColor: '#C24A35' },
-  known: { backgroundColor: colors.sea, borderBottomColor: '#0F7A6A' },
+  row: { flexDirection: 'row', gap: 8, width: '100%' },
+  button: {
+    flex: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 2,
+    borderRadius: radii.md,
+    alignItems: 'center',
+    borderBottomWidth: 4,
+  },
   disabled: { opacity: 0.4 },
   pressed: { transform: [{ translateY: 2 }], borderBottomWidth: 2 },
-  label: { color: '#fff', fontSize: 22, fontFamily: fonts.display },
-  sub: { color: '#fff', fontSize: 12, fontFamily: fonts.bodyMedium, opacity: 0.92 },
+  label: { color: '#fff', fontSize: 17, fontFamily: fonts.display },
+  sub: { color: '#fff', fontSize: 11, fontFamily: fonts.bodyMedium, opacity: 0.92 },
 });
