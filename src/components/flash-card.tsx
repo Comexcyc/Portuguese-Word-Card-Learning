@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { TilePattern } from '@/components/art';
 import { PronunciationButtons } from '@/components/pronunciation-buttons';
+import { WordVisual } from '@/components/word-visual';
 import { frontText, posLabel } from '@/lib/word-display';
 import { colors, fonts, radii } from '@/theme';
 import type { Word } from '@/types/word';
@@ -27,6 +28,8 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
   const frontRotate = progress.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
   const backRotate = progress.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] });
   const pos = posLabel(word);
+  const { height: screenHeight } = useWindowDimensions();
+  const visualHeight = screenHeight < 720 ? 68 : 88;
 
   return (
     <View style={styles.wrapper}>
@@ -69,7 +72,8 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
           style={StyleSheet.absoluteFill}
         />
         <TileBand />
-        <View pointerEvents="none" style={styles.textBlock}>
+        <View pointerEvents="none" style={[styles.textBlock, styles.backBlock]}>
+          <WordVisual word={word} active={flipped} height={visualHeight} />
           <Text style={styles.meaningZh}>{word.meaningZh}</Text>
           <Text style={styles.meaningEn}>{word.meaningEn}</Text>
           {word.example ? (
@@ -150,6 +154,7 @@ const styles = StyleSheet.create({
   meaningZh: { fontFamily: fonts.displayBold, fontSize: 34, textAlign: 'center', color: colors.azulejoDeep },
   meaningEn: { fontFamily: fonts.bodyMedium, fontSize: 20, textAlign: 'center', color: colors.inkSoft },
   textBlock: { alignItems: 'center', gap: 8 },
+  backBlock: { alignSelf: 'stretch' },
   exampleBox: {
     marginTop: 4,
     paddingHorizontal: 16,
