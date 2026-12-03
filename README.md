@@ -41,10 +41,20 @@ src/
   components/   Shared UI components (flash card, grade + pronunciation buttons, progress track, SVG art)
   theme.ts      Color, font and radius tokens
   lib/          Speech wrapper, study-session queue + due/new picking, SRS schedule (`srs.ts`), SQLite progress store, deck selection, display helpers
+  data/word-emoji.ts   Memory-cue emoji per word id (card-back visuals)
   data/words/   Starter vocabulary by CEFR level (a1.ts, a2.ts, b1.ts), compact entry helpers, scenes.ts (scene decks)
   types/        TypeScript types (Word, Grade, Progress)
 assets/         Icons and splash images
 ```
+
+## Card-back visual cues
+
+Flipping a card reveals a small memory scene above the meaning: 1-3 emoji in a sticker on a patterned panel (`components/word-visual.tsx`, picked by `lib/word-visual.ts`). Everything is bundled (emoji text + `react-native-svg`), so it works offline and in Expo Go.
+
+- **Emoji**: every starter word has a hand-picked entry in `src/data/word-emoji.ts` (`id emoji [emoji [emoji]]`, Unicode 13 or older). Words missing from the table fall back to their scene emoji, then a part-of-speech default.
+- **Visual family**: each scene deck has its own repeating SVG pattern and uses the deck's pastel tint + accent colour (restaurant = gingham checks, nature = waves, health = crosses, family = petals, ...). Words outside every scene use azulejo tiles tinted by part of speech.
+- **Part of speech**: nouns sit still, verbs get speed lines and a tilt, adjectives get sparkles, adverbs and function words sit in a dashed sticker.
+- Add or change a cue by editing one line in `word-emoji.ts`; `npm test` checks every word has a cue.
 
 ## Vocabulary data
 
