@@ -32,6 +32,11 @@ for (const w of words) {
   if (w.partOfSpeech === 'noun' && !w.article) errors.push(`noun without article: ${w.id}`);
   if (w.partOfSpeech !== 'noun' && w.article) errors.push(`article on non-noun: ${w.id}`);
   if (!w.example) errors.push(`missing example: ${w.id}`);
+  if (!w.exampleZh?.trim()) errors.push(`missing exampleZh: ${w.id}`);
+  if (!w.exampleEn?.trim()) errors.push(`missing exampleEn: ${w.id}`);
+  if (w.exampleZh && !/[\u4e00-\u9fff]/.test(w.exampleZh)) errors.push(`exampleZh has no Chinese characters: ${w.id}`);
+  if (w.exampleEn && /[\u4e00-\u9fff]/.test(w.exampleEn)) errors.push(`exampleEn contains Chinese characters: ${w.id}`);
+  if (w.exampleEn && w.exampleEn === w.example) errors.push(`exampleEn identical to Portuguese example: ${w.id}`);
   if (brazilianOnly.includes(w.pt)) errors.push(`Brazilian-only form: ${w.pt}`);
 }
 

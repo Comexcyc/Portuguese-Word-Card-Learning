@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { TilePattern } from '@/components/art';
 import { FlashCard } from '@/components/flash-card';
@@ -8,33 +8,83 @@ import { GradeButtons } from '@/components/grade-buttons';
 import { ProgressTrack } from '@/components/progress-track';
 import { ScreenContainer } from '@/components/screen-container';
 import { ALL_DECK, getDeck, getSceneDeck } from '@/lib/decks';
+import { loadProgress, recordGrade } from '@/lib/progress-store';
 import { stopSpeaking } from '@/lib/speech';
-import { createSession, gradeCurrent, isComplete, pickSessionWords } from '@/lib/study-session';
+import {
+  type ProgressMap,
+  type StudySession,
+  createSession,
+  gradeCurrent,
+  isComplete,
+  pickSessionWords,
+} from '@/lib/study-session';
 import { SummaryView } from '@/screens/summary-view';
 import { colors, fonts, radii } from '@/theme';
-import type { Grade } from '@/types/word';
+import type { Grade, Progress } from '@/types/word';
 
 export function StudyScreen() {
   const router = useRouter();
   const { deck: deckParam } = useLocalSearchParams<{ deck?: string }>();
   const deck = getDeck(deckParam);
-  const [session, setSession] = useState(() => createSession(pickSessionWords(deck.words)));
+  const [session, setSession] = useState<StudySession | undefined>();
   const [flipped, setFlipped] = useState(false);
+  const progress = useRef<Map<string, Progress>>(new Map());
+
+  const startRound = useCallback(
+    (map: ProgressMap) => {
+      setFlipped(false);
+      setSession(createSession(pickSessionWords(deck.words, map)));
+    },
+    [deck],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    loadProgress()
+      .then((map) => {
+        if (cancelled) return;
+        progress.current = map;
+        startRound(map);
+      })
+      .catch(() => {
+        if (!cancelled) startRound(progress.current);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [startRound]);
 
   useEffect(() => stopSpeaking, []);
 
-  const onGrade = useCallback((grade: Grade) => {
-    stopSpeaking();
-    setFlipped(false);
-    setSession((s) => gradeCurrent(s, grade));
-  }, []);
+  const onGrade = useCallback(
+    (grade: Grade) => {
+      if (!session) return;
+      const current = session.queue[0];
+      if (current) {
+        const next = recordGrade(progress.current.get(current.id), current.id, grade);
+        progress.current.set(current.id, next);
+      }
+      stopSpeaking();
+      setFlipped(false);
+      setSession(gradeCurrent(session, grade));
+    },
+    [session],
+  );
 
-  const restart = useCallback(() => {
-    setFlipped(false);
-    setSession(createSession(pickSessionWords(deck.words)));
-  }, [deck]);
+  const restart = useCallback(() => startRound(progress.current), [startRound]);
 
-  if (deck.words.length === 0) {
+  if (deck.words.length > 0 && !session) {
+    return (
+      <ScreenContainer edges={['bottom', 'left', 'right']}>
+        <TileStrip />
+        <View style={styles.empty}>
+          <ActivityIndicator color={colors.azulejo} />
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  if (deck.words.length === 0 || !session) {
     return (
       <ScreenContainer edges={['bottom', 'left', 'right']}>
         <TileStrip />
@@ -89,7 +139,7 @@ export function StudyScreen() {
           />
         </View>
 
-        <Text style={styles.prompt}>{flipped ? '你认识这个词吗？' : '先回想，再翻面核对'}</Text>
+        <Text style={styles.prompt}>{flipped ? '这个词你记得多牢？' : '先回想，再翻面核对'}</Text>
         <GradeButtons disabled={!flipped} onGrade={onGrade} />
       </View>
     </ScreenContainer>

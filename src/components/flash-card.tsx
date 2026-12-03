@@ -75,6 +75,8 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
           {word.example ? (
             <View style={styles.exampleBox}>
               <Text style={styles.examplePt}>{word.example}</Text>
+              {word.exampleZh ? <Text style={styles.exampleZh}>{word.exampleZh}</Text> : null}
+              {word.exampleEn ? <Text style={styles.exampleEn}>{word.exampleEn}</Text> : null}
             </View>
           ) : null}
         </View>
@@ -145,17 +147,26 @@ const styles = StyleSheet.create({
   },
   audio: { marginTop: 8 },
   hint: { position: 'absolute', bottom: 16, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.inkFaint },
-  meaningZh: { fontFamily: fonts.displayBold, fontSize: 36, textAlign: 'center', color: colors.azulejoDeep },
+  meaningZh: { fontFamily: fonts.displayBold, fontSize: 34, textAlign: 'center', color: colors.azulejoDeep },
   meaningEn: { fontFamily: fonts.bodyMedium, fontSize: 20, textAlign: 'center', color: colors.inkSoft },
-  textBlock: { alignItems: 'center', gap: 12 },
+  textBlock: { alignItems: 'center', gap: 8 },
   exampleBox: {
-    marginTop: 6,
+    marginTop: 4,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: radii.md,
     backgroundColor: colors.tile,
     borderLeftWidth: 4,
     borderLeftColor: colors.custard,
   },
   examplePt: { fontFamily: fonts.bodyItalic, fontSize: 18, lineHeight: 25, textAlign: 'center', color: colors.ink },
+  exampleZh: {
+    marginTop: 6,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 16,
+    lineHeight: 22,
+    textAlign: 'center',
+    color: colors.azulejoDeep,
+  },
+  exampleEn: { marginTop: 2, fontFamily: fonts.body, fontSize: 14, lineHeight: 19, textAlign: 'center', color: colors.inkSoft },
 });

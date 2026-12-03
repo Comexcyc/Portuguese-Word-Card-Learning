@@ -2,7 +2,7 @@
 
 Flashcard app for learning European Portuguese (pt-PT) vocabulary. UI and word meanings are mixed Simplified Chinese + English. Built with React Native + Expo (TypeScript) and Expo Router.
 
-Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session drawn at random from that deck of the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). 不认识 cards return to the end of the queue. Progress is in-memory only (no SRS/SQLite yet); Anki-style grading comes later.
+Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session built from that deck of the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and four-level grading (完全不会 / 有点印象 / 比较熟 / 很熟). The card back shows the pt-PT example sentence with its Chinese and English translation underneath. 完全不会 cards return to the end of the queue. Progress is saved offline in on-device SQLite with a simple review schedule (see **Progress & review schedule**).
 
 ## Run
 
@@ -21,7 +21,7 @@ Then:
 
 Shortcuts: `npm run android`, `npm run ios`, `npm run web`.
 
-Checks: `npm run typecheck`, `npm run lint`, `npm run validate:words` (vocabulary data sanity checks).
+Checks: `npm run typecheck`, `npm run lint`, `npm test` (review-schedule and session-picking unit tests), `npm run validate:words` (vocabulary data sanity checks).
 
 ## Visual theme
 
@@ -40,16 +40,43 @@ src/
   screens/      Screen implementations
   components/   Shared UI components (flash card, grade + pronunciation buttons, progress track, SVG art)
   theme.ts      Color, font and radius tokens
-  lib/          Speech wrapper, study-session queue logic, deck selection, display helpers
+  lib/          Speech wrapper, study-session queue + due/new picking, SRS schedule (`srs.ts`), SQLite progress store, deck selection, display helpers
   data/words/   Starter vocabulary by CEFR level (a1.ts, a2.ts, b1.ts), compact entry helpers, scenes.ts (scene decks)
-  types/        TypeScript types (Word, Grade)
+  types/        TypeScript types (Word, Grade, Progress)
 assets/         Icons and splash images
 ```
 
 ## Vocabulary data
 
-Words live in `src/data/words/{a1,a2,b1}.ts` as compact tuples (`[pt, 中文, English, example]`, nouns also carry `o`/`a`) expanded by `helpers.ts` into `Word` objects. The locale is European Portuguese (pt-PT): `comboio`, `autocarro`, `telemóvel`, `pequeno-almoço`, `casa de banho`, post-verbal clitics (`dá-me`), `estar a + infinitive`, AO90 spelling. CEFR levels are approximate groupings. `npm run validate:words` checks for duplicate ids, missing fields/examples, nouns without articles and a few Brazilian-only forms.
+Words live in `src/data/words/{a1,a2,b1}.ts` as compact tuples (`[pt, 中文, English, example, 例句中文, example English]`, nouns also carry `o`/`a`) expanded by `helpers.ts` into `Word` objects. The locale is European Portuguese (pt-PT): `comboio`, `autocarro`, `telemóvel`, `pequeno-almoço`, `casa de banho`, post-verbal clitics (`dá-me`), `estar a + infinitive`, AO90 spelling. CEFR levels are approximate groupings. `npm run validate:words` checks for duplicate ids, missing fields, missing examples or example translations (`exampleZh` / `exampleEn`), nouns without articles and a few Brazilian-only forms.
 
 ## Scene decks
 
 `src/data/words/scenes.ts` defines 17 everyday scenes (问候寒暄, 家居生活, 超市, 饭店/餐厅, 逛街购物, 城市问路, 出行旅行, 职场工作, 学习语言, 身体健康, 自然天气, 时间日期, 数字颜色, 休闲娱乐, 手机网络, 情绪性格, 家人朋友) and maps word ids to exactly one primary scene (`Word.scene`). Words that do not fit a concrete scene (pronouns, connectors, abstract nouns, most adverbs...) stay in the **通用词汇** pool. `src/lib/decks.ts` builds the decks (全部混合, each scene, 通用词汇); the home screen selection is passed to `/study?deck=<id>`. Empty decks are disabled on the home screen (and show an empty state if opened by URL); decks smaller than a round study all their words in one round. `npm run validate:words` also checks scene ids exist, no word is in two scenes, tags match the lists, and every scene has at least 10 words.
+
+## Progress & review schedule
+
+Per-word progress lives in a local SQLite database (`progress.db`, table `user_progress`, `expo-sqlite`) — fully offline, no account or sync. Each grade is written immediately, so progress survives app restarts. If SQLite is unavailable (web), the app falls back to in-memory progress for that run.
+
+Four-grade Leitner schedule with a light SM-2 ease factor (`src/lib/srs.ts`, grade labels in `src/lib/grades.ts`). Harder grades come back sooner, easier grades later:
+
+| Grade (Anki) | Effect |
+| :--- | :--- |
+| 完全不会 (Again) | box -> 0, ease -0.2, due again in 10 minutes (the next round shows it first); repeats at the end of the current round |
+| 有点印象 (Hard) | box stays (at least 1), next review after half the box interval, ease -0.15 |
+| 比较熟 (Good) | box +1 (max 5), ease unchanged |
+| 很熟 (Easy) | box +2 (max 5), ease +0.1 |
+
+Box intervals are 1 -> 3 -> 7 -> 14 -> 30 days, scaled by ease/2.5 (min 1 day) and due from local midnight of that day. From box 0 (new or just missed) 有点印象 / 比较熟 / 很熟 give 1 / 3 / 7 days. Ease is kept between 1.3 and 3.0. Older saved rows with the previous two-button grades (`known` / `unknown`) are read as 比较熟 / 完全不会.
+
+A study round (`pickSessionWords`, 20 cards) is drawn from the selected scene deck: **due reviews first** (most overdue first), then **new words** in deck order, and only if nothing else is left, not-yet-due words (soonest first) so a round is never empty. Within a round only 完全不会 cards repeat at the end of the queue. The home button shows `待复习 X · 新词 Y` for the selected deck.
+
+### Verify in Expo Go
+
+1. `npm install && npx expo start`, open on a phone with Expo Go (SQLite is bundled in Expo Go; use a device/simulator, not web).
+2. Home: pick a deck (e.g. 饭店/餐厅). The button cue reads `新词 · 还没学过`. Start, flip, grade a few cards using all four buttons (完全不会 / 有点印象 / 比较熟 / 很熟).
+3. Finish the round and go Home: the cue becomes `待复习 X · 新词 Y`. 完全不会 cards count as due after ~10 minutes; 有点印象 cards are due the next day, 比较熟 in 3 days and 很熟 in 7 days for new words (to test sooner, change the device date forward a day).
+4. Swipe-kill Expo Go (or shake -> reload), reopen the same deck: words you graded 比较熟 / 很熟 no longer appear first; cue counts are unchanged.
+5. To reset progress: clear Expo Go app data, or delete the app's `progress.db`.
+
+Unit tests for the schedule and session picking: `npm test`.

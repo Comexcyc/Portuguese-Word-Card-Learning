@@ -1,7 +1,14 @@
 import type { Article, Cefr, PartOfSpeech, Word } from '../../types/word';
 
-/** [pt, 中文, English, example?] */
-export type Entry = [pt: string, zh: string, en: string, example?: string];
+/** [pt, 中文, English, example?, 例句中文?, example English?] */
+export type Entry = [
+  pt: string,
+  zh: string,
+  en: string,
+  example?: string,
+  exampleZh?: string,
+  exampleEn?: string,
+];
 /** [article, pt, 中文, English, example?] */
 export type NounEntry = [article: Article, ...Entry];
 
@@ -23,7 +30,7 @@ const ID_OVERRIDES: Record<string, string> = {
 function make(
   cefr: Cefr,
   partOfSpeech: PartOfSpeech,
-  [pt, meaningZh, meaningEn, example]: Entry,
+  [pt, meaningZh, meaningEn, example, exampleZh, exampleEn]: Entry,
   article?: Article,
 ): Word {
   return {
@@ -35,6 +42,8 @@ function make(
     meaningZh,
     meaningEn,
     ...(example ? { example } : {}),
+    ...(exampleZh ? { exampleZh } : {}),
+    ...(exampleEn ? { exampleEn } : {}),
   };
 }
 

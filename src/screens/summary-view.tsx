@@ -43,7 +43,7 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
 
         <View style={styles.stats}>
           <Stat value={total} label="本轮词数" accent={colors.azulejo} bg={colors.azulejoMist} border={colors.line} />
-          <Stat value={firstTry} label="一次就认识" accent={colors.sea} bg={colors.seaSoft} border="#A8E0D6" />
+          <Stat value={firstTry} label="一次就会" accent={colors.sea} bg={colors.seaSoft} border="#A8E0D6" />
           <Stat value={missed} label="需要巩固" accent={colors.coral} bg={colors.coralSoft} border="#F8BBAE" />
         </View>
 
