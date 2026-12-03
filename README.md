@@ -2,7 +2,7 @@
 
 Flashcard app for learning European Portuguese (pt-PT) vocabulary. UI and word meanings are mixed Simplified Chinese + English. Built with React Native + Expo (TypeScript) and Expo Router.
 
-Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session built from that deck of the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). 不认识 cards return to the end of the queue. Progress is saved offline in on-device SQLite with a simple review schedule (see **Progress & review schedule**); Anki-style grading comes later.
+Status: study UI v0 with an azulejo / pastel de nata visual theme (see **Visual theme** below). Home -> pick a **scene deck** (超市, 饭店/餐厅, 出行旅行, ... or 全部混合) -> **开始学习** opens a 20-card flashcard session built from that deck of the starter vocabulary (~850 pt-PT words, CEFR A1–B1): tap to flip, pt-PT pronunciation at 1.0x / 0.75x (`expo-speech`), and two-button grading (不认识 / 认识). The card back shows the pt-PT example sentence with its Chinese and English translation underneath. 不认识 cards return to the end of the queue. Progress is saved offline in on-device SQLite with a simple review schedule (see **Progress & review schedule**); Anki-style grading comes later.
 
 ## Run
 
@@ -48,7 +48,7 @@ assets/         Icons and splash images
 
 ## Vocabulary data
 
-Words live in `src/data/words/{a1,a2,b1}.ts` as compact tuples (`[pt, 中文, English, example]`, nouns also carry `o`/`a`) expanded by `helpers.ts` into `Word` objects. The locale is European Portuguese (pt-PT): `comboio`, `autocarro`, `telemóvel`, `pequeno-almoço`, `casa de banho`, post-verbal clitics (`dá-me`), `estar a + infinitive`, AO90 spelling. CEFR levels are approximate groupings. `npm run validate:words` checks for duplicate ids, missing fields/examples, nouns without articles and a few Brazilian-only forms.
+Words live in `src/data/words/{a1,a2,b1}.ts` as compact tuples (`[pt, 中文, English, example, 例句中文, example English]`, nouns also carry `o`/`a`) expanded by `helpers.ts` into `Word` objects. The locale is European Portuguese (pt-PT): `comboio`, `autocarro`, `telemóvel`, `pequeno-almoço`, `casa de banho`, post-verbal clitics (`dá-me`), `estar a + infinitive`, AO90 spelling. CEFR levels are approximate groupings. `npm run validate:words` checks for duplicate ids, missing fields, missing examples or example translations (`exampleZh` / `exampleEn`), nouns without articles and a few Brazilian-only forms.
 
 ## Scene decks
 

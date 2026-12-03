@@ -41,6 +41,10 @@ export type Word = {
   meaningEn: string;
   /** Example sentence in pt-PT. */
   example?: string;
+  /** Simplified Chinese translation of `example`. */
+  exampleZh?: string;
+  /** English translation of `example`. */
+  exampleEn?: string;
 };
 
 /** v1 grading: two buttons (不认识 / 认识). Anki-style grades may be added later. */
