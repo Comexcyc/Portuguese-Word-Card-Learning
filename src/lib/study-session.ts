@@ -1,4 +1,5 @@
-import type { Grade, Word } from '@/types/word';
+import type { Grade, Progress, Word } from '../types/word';
+import { isDue } from './srs';
 
 export type StudySession = {
   /** Cards still to be completed this round; the head is the current card. */
@@ -14,19 +15,53 @@ export type StudySession = {
 /** Cards per round (product design: 15-20). */
 export const SESSION_SIZE = 20;
 
-/** Random sample of `size` distinct words (Fisher-Yates partial shuffle). */
+export type ProgressMap = ReadonlyMap<string, Progress>;
+
+export type DeckCounts = {
+  /** Learned words whose review time has come. */
+  due: number;
+  /** Words never graded yet. */
+  fresh: number;
+  /** Words graded at least once (due or not). */
+  learned: number;
+};
+
+export function countDeck(words: Word[], progress: ProgressMap, now: number): DeckCounts {
+  let due = 0;
+  let fresh = 0;
+  for (const w of words) {
+    const p = progress.get(w.id);
+    if (!p) fresh++;
+    else if (isDue(p, now)) due++;
+  }
+  return { due, fresh, learned: words.length - fresh };
+}
+
+/**
+ * Words for one round: due reviews first (most overdue first), then unseen words in deck order,
+ * then, only if the deck has nothing else left, words not due yet (soonest first) so a round is
+ * never empty while the deck has words.
+ */
 export function pickSessionWords(
   words: Word[],
+  progress: ProgressMap,
+  now: number = Date.now(),
   size: number = SESSION_SIZE,
-  random: () => number = Math.random,
 ): Word[] {
-  const pool = [...words];
-  const count = Math.min(size, pool.length);
-  for (let i = 0; i < count; i++) {
-    const j = i + Math.floor(random() * (pool.length - i));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+  const due: { word: Word; at: number }[] = [];
+  const fresh: Word[] = [];
+  const early: { word: Word; at: number }[] = [];
+  for (const word of words) {
+    const p = progress.get(word.id);
+    if (!p) fresh.push(word);
+    else if (isDue(p, now)) due.push({ word, at: p.nextReviewAt });
+    else early.push({ word, at: p.nextReviewAt });
   }
-  return pool.slice(0, count);
+  const byTime = (a: { at: number }, b: { at: number }) => a.at - b.at;
+  due.sort(byTime);
+  early.sort(byTime);
+
+  return [...due.map((d) => d.word), ...fresh, ...early.map((d) => d.word)].slice(0, size);
 }
 
 export function createSession(words: Word[]): StudySession {

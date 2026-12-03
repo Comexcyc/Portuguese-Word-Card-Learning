@@ -45,3 +45,22 @@ export type Word = {
 
 /** v1 grading: two buttons (不认识 / 认识). Anki-style grades may be added later. */
 export type Grade = 'unknown' | 'known';
+
+export type ProgressStatus = 'new' | 'learning' | 'review' | 'mastered';
+
+/** Per-word learning state stored locally on the device (never shipped with the word list). */
+export type Progress = {
+  wordId: string;
+  status: ProgressStatus;
+  /** Leitner box, 0 (just missed) to 5 (longest interval). */
+  box: number;
+  /** Simplified SM-2 ease factor; scales the Leitner interval. */
+  easeFactor: number;
+  intervalDays: number;
+  /** Unix ms; the word is due once `Date.now() >= nextReviewAt`. */
+  nextReviewAt: number;
+  lastReviewedAt: number;
+  lastGrade: Grade;
+  knownCount: number;
+  unknownCount: number;
+};

@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Estrela, PastelDeNata, Sardinha, TilePattern, Wave } from '@/components/art';
@@ -7,8 +7,10 @@ import { DeckPicker } from '@/components/deck-picker';
 import { ScreenContainer } from '@/components/screen-container';
 import { words } from '@/data/words';
 import { ALL_DECK, type DeckId, decks, getDeck } from '@/lib/decks';
-import { SESSION_SIZE } from '@/lib/study-session';
+import { loadProgress } from '@/lib/progress-store';
+import { SESSION_SIZE, countDeck } from '@/lib/study-session';
 import { colors, fonts, radii } from '@/theme';
+import type { Progress } from '@/types/word';
 
 
 export function HomeScreen() {
@@ -20,6 +22,27 @@ export function HomeScreen() {
   const count = deck.words.length;
   const canStart = count > 0;
   const roundSize = Math.min(SESSION_SIZE, count);
+  const [snapshot, setSnapshot] = useState<{ progress: ReadonlyMap<string, Progress>; at: number }>({
+    progress: new Map(),
+    at: 0,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      loadProgress()
+        .then((map) => {
+          if (!cancelled) setSnapshot({ progress: map, at: Date.now() });
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
+
+  const counts = useMemo(() => countDeck(deck.words, snapshot.progress, snapshot.at), [deck, snapshot]);
+  const cue = counts.learned === 0 ? '新词 · 还没学过' : `待复习 ${counts.due} · 新词 ${counts.fresh}`;
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']}>
@@ -73,9 +96,7 @@ export function HomeScreen() {
           <Text style={styles.ctaLabel}>Vamos lá! 开始学习</Text>
           <Text style={styles.ctaSub}>
             {canStart
-              ? `${deck.emoji} ${deck.zh} · ${count} 词${
-                  count < SESSION_SIZE ? ' · 一轮学完' : ` · ${roundSize} 张一组`
-                }`
+              ? `${deck.emoji} ${deck.zh} · ${cue} · ${roundSize} 张一组`
               : `${deck.emoji} ${deck.zh} 暂无单词 · 请换一个场景`}
           </Text>
         </Pressable>
