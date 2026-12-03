@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.comexcyc.portuguesewordcard"
+      "package": "com.comexcyc.portuguesewordcard",
+      "versionCode": 1
     },
     "web": {
       "output": "static",
