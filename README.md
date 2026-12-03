@@ -23,6 +23,48 @@ Shortcuts: `npm run android`, `npm run ios`, `npm run web`.
 
 Checks: `npm run typecheck`, `npm run lint`, `npm test` (review-schedule and session-picking unit tests), `npm run validate:words` (vocabulary data sanity checks).
 
+## Android APK (安装到安卓手机)
+
+Build an installable APK with [EAS Build](https://docs.expo.dev/build/introduction/) so the app runs standalone on your phone (no Expo Go, no USB debugging, no Android Studio). Config: `eas.json` (profile `preview` = internal-distribution **APK**), `app.json` (`android.package` = `com.comexcyc.portuguesewordcard`, `version` 1.0.0). Needs a free [Expo account](https://expo.dev/signup); no secrets are stored in this repo. 需要一个免费 Expo 账号；仓库里不含任何密钥/令牌。
+
+1. Install deps and EAS CLI 安装依赖和 EAS CLI:
+
+   ```bash
+   npm install
+   npm install -g eas-cli      # or prefix every command below with: npx eas-cli
+   ```
+
+2. Log in to Expo 登录 Expo 账号 (interactive, enter your own username/password in the terminal):
+
+   ```bash
+   eas login
+   ```
+
+3. Link the project to your Expo account (first time only; creates the project on expo.dev and writes `extra.eas.projectId` into `app.json` — commit that change if you like) 首次关联项目:
+
+   ```bash
+   eas init
+   ```
+
+   `eas build:configure` is only needed if `eas.json` is missing; it already exists here.
+
+4. Build the APK in the cloud 云端构建 APK (~10–20 min, free tier may queue):
+
+   ```bash
+   eas build -p android --profile preview
+   ```
+
+   On the first Android build EAS asks whether to generate a keystore — answer **Yes** (it is stored on Expo's servers; do not commit `*.jks`).
+
+5. Install on the phone 安装到手机:
+   - When the build finishes, the terminal prints a build page URL + a QR code. Open that page (or <https://expo.dev> -> your project -> **Builds**) **on the phone** and tap **Install** / download the `.apk`; or scan the QR code with the phone camera. You can also download the `.apk` on a computer and send it to the phone.
+   - Open the downloaded file. Android will ask to **allow installing unknown apps** for the browser / file manager you used (设置 → 安全 / 应用 → 安装未知应用) — allow it, then tap Install. Tap **Open**.
+   - Progress is stored in on-device SQLite; installing an update with the same package name and keystore keeps it, uninstalling the app clears it.
+
+Re-build after changing code: run step 4 again (bump `version` in `app.json` for releases; `versionCode` is auto-managed by EAS remotely). `--profile production` (default AAB) is only for Play Store submission.
+
+Optional, local build without Expo's cloud (needs JDK 17 + Android SDK, installs via USB or `adb`): `npx expo run:android --variant release` builds and installs a standalone APK from the generated `android/` folder (git-ignored). Not needed for the EAS flow above.
+
 ## Visual theme
 
 Tokens live in `src/theme.ts` (colors, fonts, radii). Cultural accents are inline SVG (`src/components/art.tsx`, via `react-native-svg`), so there are no photo assets:
