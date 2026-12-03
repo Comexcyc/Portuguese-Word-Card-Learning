@@ -20,7 +20,9 @@ const { words, SCENES, sceneWordIdLists } = await import(pathToFileURL(join(outD
 const errors = [];
 const ids = new Set();
 const keys = new Set();
-const brazilianOnly = ['ônibus', 'trem', 'celular', 'café da manhã', 'geladeira', 'moça', 'tela', 'banheiro'];
+const brazilianOnly = [
+  'ônibus', 'trem', 'celular', 'café da manhã', 'geladeira', 'moça', 'tela', 'banheiro', 'garçom', 'xícara', 'sorvete', 'suco',
+];
 
 for (const w of words) {
   if (ids.has(w.id)) errors.push(`duplicate id: ${w.id}`);
@@ -38,6 +40,8 @@ for (const w of words) {
   if (w.exampleEn && /[\u4e00-\u9fff]/.test(w.exampleEn)) errors.push(`exampleEn contains Chinese characters: ${w.id}`);
   if (w.exampleEn && w.exampleEn === w.example) errors.push(`exampleEn identical to Portuguese example: ${w.id}`);
   if (brazilianOnly.includes(w.pt)) errors.push(`Brazilian-only form: ${w.pt}`);
+  if (/\b(estou|estás|está|estamos|estão|estava) \w+ndo\b/i.test(w.example ?? '')) errors.push(`Brazilian gerund in example: ${w.id}`);
+  if (!['A1', 'A2', 'B1'].includes(w.cefr)) errors.push(`bad CEFR level: ${w.id}`);
 }
 
 const MIN_SCENE_WORDS = 10;
