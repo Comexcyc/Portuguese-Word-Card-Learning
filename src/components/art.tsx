@@ -4,7 +4,7 @@ import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
-/** Official logo artwork (3D-rendered pastel de nata) used as the in-app mascot. */
+/** In-app mascot: tart + napkin cutout (transparent; no icon frame / azulejo border). */
 const NATA_MASCOT = require('../../assets/images/nata-mascot.png');
 
 type TileProps = {
@@ -66,7 +66,7 @@ type NataProps = {
 };
 
 /**
- * Pastel de nata mascot — the real logo 3D render (not a hand-drawn SVG stand-in).
+ * Pastel de nata mascot — logo tart cutout (transparent PNG, no full-icon frame).
  */
 export function PastelDeNata({ size = 96 }: NataProps) {
   return (
@@ -74,7 +74,7 @@ export function PastelDeNata({ size = 96 }: NataProps) {
       source={NATA_MASCOT}
       accessibilityIgnoresInvertColors
       resizeMode="contain"
-      style={{ width: size, height: size }}
+      style={{ width: size, height: size, backgroundColor: 'transparent' }}
     />
   );
 }

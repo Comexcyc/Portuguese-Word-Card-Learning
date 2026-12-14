@@ -55,7 +55,7 @@ export function HomeScreen() {
         <View style={[styles.hero, { width, height: heroHeight }]}>
           <SoftTileShimmer width={width} height={heroHeight} />
           <View style={styles.arch}>
-            <BouncingNata size={128} />
+            <BouncingNata size={138} />
           </View>
           <View pointerEvents="none" style={[styles.deco, { left: 22, top: 30 }]}>
             <Estrela size={26} />
@@ -119,15 +119,13 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  /** Transparent hit/layout box — tart sits on the azulejo hero, no white plate. */
   arch: {
     width: 140,
     height: 140,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.tile,
-    borderRadius: 28,
     marginBottom: 10,
-    ...shadow,
   },
   deco: { position: 'absolute' },
   wave: { position: 'absolute', bottom: -1, left: 0 },
