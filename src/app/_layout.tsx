@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { SpeechRateProvider } from '@/components/speech-rate';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -34,7 +35,7 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <>
+    <SpeechRateProvider>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -47,6 +48,6 @@ export default function RootLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
       </Stack>
-    </>
+    </SpeechRateProvider>
   );
 }

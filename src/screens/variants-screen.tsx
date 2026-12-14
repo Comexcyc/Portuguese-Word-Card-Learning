@@ -2,8 +2,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenContainer } from '@/components/screen-container';
+import { useSpeechRate } from '@/components/speech-rate';
 import { words } from '@/data/words';
-import { DEFAULT_SPEECH_RATE, speakPortuguese } from '@/lib/speech';
+import { speakPortuguese } from '@/lib/speech';
 import { frontText } from '@/lib/word-display';
 import { getVariants, resolveFormClip } from '@/lib/variants';
 import { colors, fonts, radii } from '@/theme';
@@ -61,6 +62,7 @@ function GroupBlock({ group }: { group: VariantGroup }) {
 }
 
 function FormRow({ form }: { form: VariantForm }) {
+  const { rate } = useSpeechRate();
   const clip = resolveFormClip(form);
   return (
     <View style={styles.formRow}>
@@ -73,7 +75,7 @@ function FormRow({ form }: { form: VariantForm }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`朗读 ${form.pt}`}
-            onPress={() => speakPortuguese(form.pt, DEFAULT_SPEECH_RATE, clip)}
+            onPress={() => speakPortuguese(form.pt, rate, clip)}
             style={({ pressed }) => [styles.play, pressed && styles.playPressed]}
           >
             <Text style={styles.playLabel}>{clip != null ? '🔊' : '🔈'}</Text>
