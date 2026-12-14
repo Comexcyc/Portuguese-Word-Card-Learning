@@ -2,16 +2,21 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { Estrela, PastelDeNata, Sardinha, TilePattern, Wave } from '@/components/art';
+import { Estrela, TilePattern, Wave } from '@/components/art';
 import { DeckPicker } from '@/components/deck-picker';
+import {
+  BouncingNata,
+  BreathingPulse,
+  SoftTileShimmer,
+  SwimmingSardinha,
+} from '@/components/home-motion';
 import { ScreenContainer } from '@/components/screen-container';
 import { words } from '@/data/words';
 import { ALL_DECK, type DeckId, decks, getDeck } from '@/lib/decks';
 import { loadProgress } from '@/lib/progress-store';
 import { SESSION_SIZE, countDeck } from '@/lib/study-session';
-import { colors, fonts, radii } from '@/theme';
+import { colors, fonts, radii, shadow } from '@/theme';
 import type { Progress } from '@/types/word';
-
 
 export function HomeScreen() {
   const router = useRouter();
@@ -48,10 +53,9 @@ export function HomeScreen() {
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { width, height: heroHeight }]}>
-          <TilePattern width={width} height={heroHeight} />
-          <View pointerEvents="none" style={styles.heroWash} />
+          <SoftTileShimmer width={width} height={heroHeight} />
           <View style={styles.arch}>
-            <PastelDeNata size={112} />
+            <BouncingNata size={112} />
           </View>
           <View pointerEvents="none" style={[styles.deco, { left: 22, top: 30 }]}>
             <Estrela size={26} />
@@ -59,12 +63,13 @@ export function HomeScreen() {
           <View pointerEvents="none" style={[styles.deco, { right: 24, top: 50 }]}>
             <Estrela size={20} color={colors.custard} />
           </View>
-          <View pointerEvents="none" style={[styles.deco, { left: 18, bottom: 36 }]}>
-            <Sardinha size={54} />
-          </View>
-          <View pointerEvents="none" style={[styles.deco, { right: 16, bottom: 46 }]}>
-            <Sardinha size={44} flip color="#9CC6EE" />
-          </View>
+          <SwimmingSardinha style={[styles.deco, { left: 18, bottom: 36 }]} size={54} />
+          <SwimmingSardinha
+            style={[styles.deco, { right: 16, bottom: 46 }]}
+            size={44}
+            flip
+            color="#9CC6EE"
+          />
           <View pointerEvents="none" style={styles.wave}>
             <Wave width={width} />
           </View>
@@ -86,20 +91,27 @@ export function HomeScreen() {
       </ScrollView>
 
       <View style={styles.bar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canStart }}
-          disabled={!canStart}
-          onPress={() => router.push({ pathname: '/study', params: { deck: deck.id } })}
-          style={({ pressed }) => [styles.cta, !canStart && styles.ctaDisabled, pressed && styles.ctaPressed]}
-        >
-          <Text style={styles.ctaLabel}>Vamos lá! 开始学习</Text>
-          <Text style={styles.ctaSub}>
-            {canStart
-              ? `${deck.emoji} ${deck.zh} · ${cue} · ${roundSize} 张一组`
-              : `${deck.emoji} ${deck.zh} 暂无单词 · 请换一个场景`}
-          </Text>
-        </Pressable>
+        <BreathingPulse active={canStart} style={styles.ctaWrap}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canStart }}
+            disabled={!canStart}
+            onPress={() => router.push({ pathname: '/study', params: { deck: deck.id } })}
+            style={({ pressed }) => [
+              styles.cta,
+              !canStart && styles.ctaDisabled,
+              pressed && canStart && styles.ctaPressed,
+            ]}
+          >
+            <Text style={[styles.ctaMark, !canStart && styles.ctaMarkDisabled]}>★</Text>
+            <Text style={[styles.ctaLabel, !canStart && styles.ctaLabelDisabled]}>Vamos lá! 开始学习</Text>
+            <Text style={[styles.ctaSub, !canStart && styles.ctaSubDisabled]}>
+              {canStart
+                ? `${deck.emoji} ${deck.zh} · ${cue} · ${roundSize} 张一组`
+                : `${deck.emoji} ${deck.zh} 暂无单词 · 请换一个场景`}
+            </Text>
+          </Pressable>
+        </BreathingPulse>
       </View>
     </ScreenContainer>
   );
@@ -107,7 +119,6 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  heroWash: { ...StyleSheet.absoluteFill, backgroundColor: '#fff', opacity: 0.55 },
   arch: {
     width: 160,
     height: 166,
@@ -137,28 +148,73 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   scroll: { paddingBottom: 24, gap: 16 },
-  tileFooter: { height: 18, marginTop: 8 },
+  tileFooter: { height: 18, marginTop: 8, overflow: 'hidden' },
   bar: {
     paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 8,
+    paddingTop: 12,
+    paddingBottom: 10,
     backgroundColor: colors.paper,
-    borderTopWidth: 1.5,
+    borderTopWidth: 1,
     borderTopColor: colors.line,
     alignItems: 'center',
   },
-  cta: {
+  ctaWrap: {
     alignSelf: 'stretch',
     maxWidth: 520,
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderRadius: radii.lg,
-    backgroundColor: colors.azulejo,
-    borderBottomWidth: 5,
-    borderBottomColor: colors.azulejoDeep,
   },
-  ctaDisabled: { backgroundColor: colors.inkFaint, borderBottomColor: colors.inkSoft },
-  ctaPressed: { transform: [{ translateY: 2 }], borderBottomWidth: 3 },
-  ctaLabel: { fontFamily: fonts.displayBold, fontSize: 22, color: '#fff' },
-  ctaSub: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.azulejoSoft, marginTop: 2 },
+  cta: {
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+    borderRadius: radii.xl,
+    backgroundColor: colors.azulejoSoft,
+    borderWidth: 1.5,
+    borderColor: '#B7CBE8',
+    ...shadow,
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 3,
+  },
+  ctaDisabled: {
+    backgroundColor: colors.azulejoMist,
+    borderColor: colors.line,
+    shadowOpacity: 0.03,
+    elevation: 0,
+  },
+  ctaPressed: {
+    transform: [{ scale: 0.97 }],
+    opacity: 0.92,
+    shadowOpacity: 0.05,
+    elevation: 1,
+  },
+  ctaMark: {
+    fontFamily: fonts.displayMedium,
+    fontSize: 14,
+    lineHeight: 17,
+    color: colors.azulejo,
+    opacity: 0.88,
+  },
+  ctaMarkDisabled: { color: colors.inkFaint, opacity: 0.7 },
+  ctaLabel: {
+    fontFamily: fonts.displayBold,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.azulejoDeep,
+    textAlign: 'center',
+  },
+  ctaLabelDisabled: { color: colors.inkSoft },
+  ctaSub: {
+    marginTop: 2,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.inkSoft,
+    opacity: 0.9,
+    textAlign: 'center',
+  },
+  ctaSubDisabled: { color: colors.inkFaint, opacity: 0.85 },
 });
