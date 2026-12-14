@@ -5,7 +5,7 @@ export const colors = {
   azulejoSoft: '#DCE8F7',
   azulejoMist: '#EEF4FB',
   tile: '#FFFFFF',
-  paper: '#F6F9FD',
+  paper: '#FFFCF6',
   ink: '#10264A',
   inkSoft: '#4B6288',
   inkFaint: '#8A9DBA',

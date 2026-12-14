@@ -4,8 +4,9 @@ import { speakPortuguese, type SpeechRate } from '@/lib/speech';
 import { colors, fonts, radii } from '@/theme';
 
 const RATES: { rate: SpeechRate; label: string }[] = [
-  { rate: 0.9, label: '🔊 学习语速 0.9x' },
-  { rate: 0.7, label: '🐢 更慢 0.7x' },
+  { rate: 0.9, label: '学习 0.9×' },
+  { rate: 0.7, label: '慢速 0.7×' },
+  { rate: 1, label: '原速 1×' },
 ];
 
 /** `clip` is the bundled pt-PT recording; without it the system voice reads `text`. */
@@ -18,9 +19,9 @@ export function PronunciationButtons({ text, clip }: { text: string; clip?: numb
           accessibilityRole="button"
           accessibilityLabel={`朗读 ${rate}x`}
           onPress={() => speakPortuguese(text, rate, clip)}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.button, rate === 0.9 && styles.primary, pressed && styles.pressed]}
         >
-          <Text style={styles.label}>{label}</Text>
+          <Text style={[styles.label, rate === 0.9 && { color: colors.tile }]}>{label}</Text>
         </Pressable>
       ))}
     </View>
@@ -28,15 +29,15 @@ export function PronunciationButtons({ text, clip }: { text: string; clip?: numb
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 10 },
+  row: { flexDirection: 'row', gap: 6, justifyContent: 'center', flexWrap: 'wrap' },
+  primary: { backgroundColor: colors.azulejo },
   button: {
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: radii.sm,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 9,
+    borderRadius: radii.md,
     backgroundColor: colors.azulejoSoft,
-    borderWidth: 1.5,
-    borderColor: colors.line,
   },
-  pressed: { backgroundColor: colors.line, transform: [{ scale: 0.97 }] },
-  label: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.azulejo },
+  pressed: { opacity: 0.76, transform: [{ scale: 0.97 }] },
+  label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.azulejoDeep },
 });

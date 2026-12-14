@@ -1,8 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { TilePattern } from '@/components/art';
 import { FlashCard } from '@/components/flash-card';
 import { GradeButtons } from '@/components/grade-buttons';
 import { ProgressTrack } from '@/components/progress-track';
@@ -66,6 +65,7 @@ export function StudyScreen() {
       }
       stopSpeaking();
       setFlipped(false);
+      stopSpeaking();
       setSession(gradeCurrent(session, grade));
     },
     [session],
@@ -76,7 +76,6 @@ export function StudyScreen() {
   if (deck.words.length > 0 && !session) {
     return (
       <ScreenContainer edges={['bottom', 'left', 'right']}>
-        <TileStrip />
         <View style={styles.empty}>
           <ActivityIndicator color={colors.azulejo} />
         </View>
@@ -87,7 +86,6 @@ export function StudyScreen() {
   if (deck.words.length === 0 || !session) {
     return (
       <ScreenContainer edges={['bottom', 'left', 'right']}>
-        <TileStrip />
         <View style={styles.empty}>
           <Text style={styles.emptyEmoji}>{deck.emoji}</Text>
           <Text style={styles.emptyTitle}>这个卡组还没有单词</Text>
@@ -117,7 +115,6 @@ export function StudyScreen() {
 
   return (
     <ScreenContainer edges={['bottom', 'left', 'right']}>
-      <TileStrip />
       <View style={styles.container}>
         <ProgressTrack done={done} total={session.total} />
         {sceneDeck ? (
@@ -135,30 +132,39 @@ export function StudyScreen() {
             key={`${word.id}-${session.step}`}
             word={word}
             flipped={flipped}
-            onToggle={() => setFlipped((f) => !f)}
+            onToggle={() => {
+              stopSpeaking();
+              setFlipped((f) => !f);
+            }}
             onOpenVariants={() => router.push({ pathname: '/variants', params: { wordId: word.id } })}
           />
         </View>
 
-        <Text style={styles.prompt}>{flipped ? '这个词你记得多牢？' : '先回想，再翻面核对'}</Text>
-        <GradeButtons disabled={!flipped} onGrade={onGrade} />
+        {flipped ? (
+          <>
+            <Text style={styles.prompt}>这个词你记得多牢？</Text>
+            <GradeButtons disabled={!flipped} onGrade={onGrade} />
+          </>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.emptyButton}
+            onPress={() => {
+              stopSpeaking();
+              setFlipped(true);
+            }}
+          >
+            <Text style={[styles.emptyButtonLabel, { textAlign: 'center' }]}>查看释义</Text>
+          </Pressable>
+        )}
       </View>
     </ScreenContainer>
   );
 }
 
-function TileStrip() {
-  const { width } = useWindowDimensions();
-  return (
-    <View pointerEvents="none" style={styles.strip}>
-      <TilePattern width={width} height={14} size={14} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   strip: { height: 14, overflow: 'hidden' },
-  container: { flex: 1, padding: 20, gap: 14 },
+  container: { flex: 1, padding: 16, gap: 10, maxWidth: 560, width: '100%', alignSelf: 'center' },
   deckRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   chip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: radii.lg, borderWidth: 1.5 },
   chipLabel: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.azulejoDeep },
@@ -174,7 +180,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: radii.lg,
     backgroundColor: colors.azulejo,
-    borderBottomWidth: 5,
+    borderBottomWidth: 2,
     borderBottomColor: colors.azulejoDeep,
   },
   emptyButtonLabel: { fontFamily: fonts.displayBold, fontSize: 18, color: '#fff' },

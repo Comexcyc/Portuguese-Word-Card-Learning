@@ -93,17 +93,17 @@ export function GradeButtons({ disabled, onGrade }: Props) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 6,
     width: '100%',
     alignItems: 'stretch',
   },
   button: {
     flex: 1,
     minWidth: 0,
-    minHeight: 76,
-    paddingVertical: 12,
+    minHeight: 64,
+    paddingVertical: 8,
     paddingHorizontal: 5,
-    borderRadius: radii.xl,
+    borderRadius: radii.md,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     opacity: 0.88,
   },
   label: {
-    fontSize: 15,
+    fontSize: 13,
     lineHeight: 19,
     fontFamily: fonts.display,
     textAlign: 'center',

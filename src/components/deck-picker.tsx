@@ -5,7 +5,7 @@ import type { Deck, DeckId } from '@/lib/decks';
 import { colors, fonts } from '@/theme';
 
 const PADDING = 20;
-const GAP = 14;
+const GAP = 12;
 const MAX_WIDTH = 560;
 
 type Props = {
@@ -23,9 +23,13 @@ export function DeckPicker({ decks, selected, onSelect }: Props) {
 
   return (
     <View style={[styles.section, { width: inner }]} accessibilityRole="radiogroup">
-      <Text style={styles.heading}>选择场景 · Escolhe uma cena</Text>
-      <Text style={styles.sub}>同一场景的词放在一起学，更容易记住</Text>
-      <DeckTile deck={mixed} width={inner} selected={selected === mixed.id} onPress={() => onSelect(mixed.id)} />
+      <Text style={styles.heading}>选择场景</Text>
+      <DeckTile
+        deck={mixed}
+        width={inner}
+        selected={selected === mixed.id}
+        onPress={() => onSelect(mixed.id)}
+      />
       <View style={styles.grid}>
         {rest.map((deck) => (
           <DeckTile
@@ -43,7 +47,6 @@ export function DeckPicker({ decks, selected, onSelect }: Props) {
 
 const styles = StyleSheet.create({
   section: { alignSelf: 'center', gap: GAP },
-  heading: { fontFamily: fonts.display, fontSize: 22, color: colors.azulejoDeep },
-  sub: { marginTop: -6, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.inkSoft, opacity: 0.92 },
+  heading: { fontFamily: fonts.display, fontSize: 20, fontWeight: '700', color: colors.azulejoDeep },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
 });

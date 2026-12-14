@@ -25,48 +25,53 @@ export function DeckTile({ deck, selected, width, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ selected, disabled: empty }}
+      accessibilityState={{ checked: selected, selected, disabled: empty }}
       accessibilityLabel={`${deck.zh} ${deck.pt}，${count} 词`}
       disabled={empty}
       onPress={onPress}
       style={({ pressed }) => [
         styles.tile,
+        deck.id === 'all' && styles.wide,
         {
           width,
           backgroundColor: deck.tint,
           borderColor,
-          borderWidth: selected ? 2 : 1.5,
-          shadowOpacity: selected ? 0.12 : 0.07,
+          borderWidth: selected ? 2 : 1,
+          shadowOpacity: selected ? 0.08 : 0.025,
           elevation: selected ? 3 : 2,
         },
         empty && styles.empty,
         pressed && !empty && styles.pressed,
       ]}
     >
-      <View style={styles.top}>
+      <View style={[styles.top, deck.id === 'all' && { gap: 6 }]}>
         <FloatingEmoji active={selected && !empty}>
           <Text style={styles.emoji}>{deck.emoji}</Text>
         </FloatingEmoji>
+        {deck.id !== 'all' && !selected && <Text style={styles.count}>{count} 词</Text>}
         {selected ? (
           <View style={styles.check}>
             <Text style={styles.checkMark}>✓</Text>
           </View>
         ) : null}
       </View>
-      <Text style={styles.zh} numberOfLines={1}>
-        {deck.zh}
-      </Text>
-      <Text style={styles.pt} numberOfLines={1}>
-        {deck.pt}
-      </Text>
-      <Text style={[styles.count, { color: deck.accent }]}>{empty ? '暂无单词' : `${count} 词`}</Text>
+      <View style={{ flexShrink: 1 }}>
+        <Text style={styles.zh} numberOfLines={1}>
+          {deck.zh}
+        </Text>
+        <Text style={styles.pt} numberOfLines={1}>
+          {deck.pt}
+        </Text>
+      </View>
+      {deck.id === 'all' && <Text style={styles.count}>{count} 词</Text>}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  wide: { flexDirection: 'row', alignItems: 'center', gap: 12, justifyContent: 'space-between' },
   tile: {
-    borderRadius: radii.xl,
+    borderRadius: radii.md,
     paddingVertical: 14,
     paddingHorizontal: 16,
     gap: 2,
@@ -82,19 +87,19 @@ const styles = StyleSheet.create({
   },
   empty: { opacity: 0.5 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  emoji: { fontSize: 28 },
+  emoji: { fontSize: 25 },
   check: {
     width: 24,
     height: 24,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.azulejoSoft,
+    backgroundColor: colors.azulejo,
     borderWidth: 1.5,
     borderColor: '#B7CBE8',
   },
-  checkMark: { color: colors.azulejo, fontSize: 13, fontFamily: fonts.bodyBold },
-  zh: { marginTop: 6, fontFamily: fonts.display, fontSize: 17, color: colors.azulejoDeep },
+  checkMark: { color: colors.tile, fontSize: 13, fontFamily: fonts.bodyBold },
+  zh: { fontWeight: '600', fontFamily: fonts.display, fontSize: 17, color: colors.azulejoDeep },
   pt: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.inkSoft, opacity: 0.9 },
-  count: { marginTop: 6, fontFamily: fonts.bodyBold, fontSize: 12 },
+  count: { color: colors.inkSoft, fontFamily: fonts.bodyBold, fontSize: 12 },
 });
