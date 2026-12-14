@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenContainer } from '@/components/screen-container';
 import { words } from '@/data/words';
-import { speakPortuguese } from '@/lib/speech';
+import { DEFAULT_SPEECH_RATE, speakPortuguese } from '@/lib/speech';
 import { frontText } from '@/lib/word-display';
 import { getVariants, resolveFormClip } from '@/lib/variants';
 import { colors, fonts, radii } from '@/theme';
@@ -73,7 +73,7 @@ function FormRow({ form }: { form: VariantForm }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`朗读 ${form.pt}`}
-            onPress={() => speakPortuguese(form.pt, 1.0, clip)}
+            onPress={() => speakPortuguese(form.pt, DEFAULT_SPEECH_RATE, clip)}
             style={({ pressed }) => [styles.play, pressed && styles.playPressed]}
           >
             <Text style={styles.playLabel}>{clip != null ? '🔊' : '🔈'}</Text>

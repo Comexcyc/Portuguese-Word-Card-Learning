@@ -3,7 +3,11 @@ import * as Speech from 'expo-speech';
 
 export const PT_LOCALE = 'pt-PT';
 
-export type SpeechRate = 1.0 | 0.75;
+/** Study defaults: slightly under native clip speed so lemmas are easier to catch. */
+export type SpeechRate = 0.9 | 0.7;
+
+/** Default study pace (pitch-preserving time-stretch of the bundled clip). */
+export const DEFAULT_SPEECH_RATE: SpeechRate = 0.9;
 
 let player: AudioPlayer | undefined;
 let audioModeReady = false;
@@ -27,7 +31,7 @@ function speakWithSystemVoice(text: string, rate: SpeechRate) {
  * Plays the bundled pt-PT clip when there is one (rate via playbackRate, pitch preserved),
  * otherwise falls back to the system text-to-speech voice.
  */
-export function speakPortuguese(text: string, rate: SpeechRate = 1.0, clip?: number) {
+export function speakPortuguese(text: string, rate: SpeechRate = DEFAULT_SPEECH_RATE, clip?: number) {
   stopSpeaking();
   if (clip === undefined) {
     speakWithSystemVoice(text, rate);
