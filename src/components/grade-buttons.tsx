@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GRADES } from '@/lib/grades';
-import { colors, fonts, radii } from '@/theme';
+import { colors, fonts, radii, shadow } from '@/theme';
 import type { Grade } from '@/types/word';
 
 type Props = {
@@ -93,44 +93,51 @@ export function GradeButtons({ disabled, onGrade }: Props) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
     width: '100%',
     alignItems: 'stretch',
   },
   button: {
     flex: 1,
     minWidth: 0,
-    minHeight: 72,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    borderRadius: radii.lg,
+    minHeight: 76,
+    paddingVertical: 12,
+    paddingHorizontal: 5,
+    borderRadius: radii.xl,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
+    gap: 3,
+    ...shadow,
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   },
   disabled: { opacity: 0.38 },
   pressed: {
     transform: [{ scale: 0.96 }],
-    opacity: 0.88,
+    opacity: 0.9,
+    shadowOpacity: 0.04,
+    elevation: 1,
   },
   mark: {
-    fontSize: 13,
-    lineHeight: 16,
+    fontSize: 14,
+    lineHeight: 17,
     fontFamily: fonts.displayMedium,
-    opacity: 0.9,
+    opacity: 0.88,
   },
   label: {
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 15,
+    lineHeight: 19,
     fontFamily: fonts.display,
     textAlign: 'center',
   },
   sub: {
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 11,
+    lineHeight: 14,
     fontFamily: fonts.bodyMedium,
-    opacity: 0.85,
+    opacity: 0.78,
     textAlign: 'center',
   },
 });
