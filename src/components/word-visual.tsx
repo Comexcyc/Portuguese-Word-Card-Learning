@@ -3,7 +3,7 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
 import { getWordVisual, type VisualPattern, type WordVisual as Visual } from '@/lib/word-visual';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme-context';
 import type { Word } from '@/types/word';
 
 type Props = {
@@ -18,7 +18,8 @@ const CELL = 24;
 
 /** Emoji memory scene for the card back: scene-patterned panel + a sticker with 1-3 emoji dressed by part of speech. */
 export function WordVisual({ word, active, height = 88 }: Props) {
-  const visual = getWordVisual(word);
+  const { colors, scheme } = useTheme();
+  const visual = getWordVisual(word, scheme);
   const [pop] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -44,12 +45,18 @@ export function WordVisual({ word, active, height = 88 }: Props) {
       style={[styles.panel, { height, backgroundColor: visual.tint, borderColor: visual.accent }]}
     >
       <PatternLayer pattern={visual.pattern} color={visual.accent} />
-      <Decor visual={visual} height={height} />
+      <Decor visual={visual} height={height} fill={colors.custard} />
       <Animated.View
         style={[
           styles.sticker,
           visual.motif === 'symbol' && { borderStyle: 'dashed' },
-          { borderColor: visual.accent, opacity: pop, transform: [{ scale }, { rotate: tilt }] },
+          {
+            borderColor: visual.accent,
+            backgroundColor: colors.tile,
+            shadowColor: colors.azulejoDeep,
+            opacity: pop,
+            transform: [{ scale }, { rotate: tilt }],
+          },
         ]}
       >
         {visual.emoji.map((e, i) => (
@@ -62,17 +69,17 @@ export function WordVisual({ word, active, height = 88 }: Props) {
   );
 }
 
-function Decor({ visual, height }: { visual: Visual; height: number }) {
+function Decor({ visual, height, fill }: { visual: Visual; height: number; fill: string }) {
   if (visual.motif === 'action') {
     return <MotionMarks color={visual.accent} height={height} />;
   }
   if (visual.motif === 'quality') {
     return (
       <>
-        <Sparkle style={{ left: '12%', top: 7 }} size={20} color={visual.accent} />
-        <Sparkle style={{ right: '15%', top: 11 }} size={15} color={visual.accent} />
-        <Sparkle style={{ right: '10%', bottom: 9 }} size={19} color={visual.accent} />
-        <Sparkle style={{ left: '17%', bottom: 11 }} size={14} color={visual.accent} />
+        <Sparkle style={{ left: '12%', top: 7 }} size={20} color={visual.accent} fill={fill} />
+        <Sparkle style={{ right: '15%', top: 11 }} size={15} color={visual.accent} fill={fill} />
+        <Sparkle style={{ right: '10%', bottom: 9 }} size={19} color={visual.accent} fill={fill} />
+        <Sparkle style={{ left: '17%', bottom: 11 }} size={14} color={visual.accent} fill={fill} />
       </>
     );
   }
@@ -98,13 +105,13 @@ function MotionMarks({ color, height }: { color: string; height: number }) {
   );
 }
 
-function Sparkle({ style, size, color }: { style: object; size: number; color: string }) {
+function Sparkle({ style, size, color, fill }: { style: object; size: number; color: string; fill: string }) {
   return (
     <View style={[styles.sparkle, style]}>
       <Svg width={size} height={size} viewBox="0 0 24 24">
         <Path
           d="M12 1 Q13.5 10.5 23 12 Q13.5 13.5 12 23 Q10.5 13.5 1 12 Q10.5 10.5 12 1 Z"
-          fill={colors.custard}
+          fill={fill}
           stroke={color}
           strokeWidth={1.8}
           strokeLinejoin="round"
@@ -226,8 +233,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 2.5,
-    backgroundColor: colors.tile,
-    shadowColor: colors.azulejoDeep,
     shadowOpacity: 0.14,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },

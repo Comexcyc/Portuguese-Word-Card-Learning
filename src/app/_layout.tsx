@@ -9,12 +9,33 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 import { SpeechRateProvider } from '@/components/speech-rate';
-import { colors, fonts } from '@/theme';
+import { ThemeProvider, useTheme } from '@/theme-context';
+import { fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+
+function ThemedChrome({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <>
+      <StatusBar style={colors.statusBarStyle} />
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.azulejo },
+          headerTintColor: colors.onAzulejo,
+          headerTitleStyle: { fontFamily: fonts.display, fontSize: 20, color: colors.onAzulejo },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: colors.paper },
+        }}
+      >
+        {children}
+      </Stack>
+    </>
+  );
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -35,19 +56,12 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <SpeechRateProvider>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.azulejo },
-          headerTintColor: '#fff',
-          headerTitleStyle: { fontFamily: fonts.display, fontSize: 20 },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.paper },
-        }}
-      >
-        <Stack.Screen name="index" options={{ headerShown: false }} />
-      </Stack>
-    </SpeechRateProvider>
+    <ThemeProvider>
+      <SpeechRateProvider>
+        <ThemedChrome>
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+        </ThemedChrome>
+      </SpeechRateProvider>
+    </ThemeProvider>
   );
 }

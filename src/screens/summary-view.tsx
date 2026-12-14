@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-na
 import { AzulejoCorner, Estrela, LisboaTram, Sardinha, TilePattern, TorreBelem, Wave } from '@/components/art';
 import { BouncingNata } from '@/components/home-motion';
 import { ScreenContainer } from '@/components/screen-container';
-import { colors, fonts, radii } from '@/theme';
+import { fonts, radii } from '@/theme';
+import { useTheme } from '@/theme-context';
 
 type Props = {
   total: number;
@@ -14,18 +15,19 @@ type Props = {
 
 export function SummaryView({ total, missed, onRestart, onHome }: Props) {
   const { width } = useWindowDimensions();
+  const { colors } = useTheme();
   const firstTry = total - missed;
 
   return (
     <ScreenContainer edges={['left', 'right', 'bottom']}>
       <View style={[styles.hero, { width }]}>
-        <TilePattern width={width} height={HERO} />
-        <View pointerEvents="none" style={styles.wash} />
+        <TilePattern width={width} height={HERO} color={colors.azulejo} background={colors.tile} />
+        <View pointerEvents="none" style={[styles.wash, { backgroundColor: colors.paper }]} />
         <View pointerEvents="none" style={[styles.deco, { left: 10, top: 10 }]}>
-          <AzulejoCorner size={30} corner="tl" opacity={0.7} />
+          <AzulejoCorner size={30} corner="tl" opacity={0.7} color={colors.azulejo} />
         </View>
         <View pointerEvents="none" style={[styles.deco, { right: 10, top: 10 }]}>
-          <AzulejoCorner size={30} corner="tr" opacity={0.7} />
+          <AzulejoCorner size={30} corner="tr" opacity={0.7} color={colors.azulejo} />
         </View>
         <View style={styles.plate}>
           <BouncingNata size={140} bounce={false} />
@@ -43,25 +45,33 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
           <Sardinha size={44} />
         </View>
         <View pointerEvents="none" style={styles.wave}>
-          <Wave width={width} />
+          <Wave width={width} color={colors.paper} />
         </View>
       </View>
 
       <View style={styles.body}>
-        <Text style={styles.title}>Parabéns!</Text>
-        <Text style={styles.subtitle}>本轮完成 · Session complete</Text>
+        <Text style={[styles.title, { color: colors.azulejoDeep }]}>Parabéns!</Text>
+        <Text style={[styles.subtitle, { color: colors.inkSoft }]}>本轮完成 · Session complete</Text>
 
         <View style={styles.stats}>
           <Stat value={total} label="本轮词数" accent={colors.azulejo} bg={colors.azulejoMist} border={colors.line} />
-          <Stat value={firstTry} label="一次就会" accent={colors.sea} bg={colors.seaSoft} border="#A8E0D6" />
-          <Stat value={missed} label="需要巩固" accent={colors.coral} bg={colors.coralSoft} border="#F8BBAE" />
+          <Stat value={firstTry} label="一次就会" accent={colors.sea} bg={colors.seaSoft} border={colors.line} />
+          <Stat value={missed} label="需要巩固" accent={colors.coral} bg={colors.coralSoft} border={colors.line} />
         </View>
 
-        <Pressable accessibilityRole="button" style={({ pressed }) => [styles.primary, pressed && styles.pressed]} onPress={onRestart}>
-          <Text style={styles.primaryLabel}>再来一组 · Outra vez</Text>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.primary,
+            { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
+            pressed && styles.pressed,
+          ]}
+          onPress={onRestart}
+        >
+          <Text style={[styles.primaryLabel, { color: colors.onAzulejo }]}>再来一组 · Outra vez</Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={styles.secondary} onPress={onHome}>
-          <Text style={styles.secondaryLabel}>返回首页 · Início</Text>
+          <Text style={[styles.secondaryLabel, { color: colors.azulejo }]}>返回首页 · Início</Text>
         </Pressable>
       </View>
     </ScreenContainer>
@@ -69,10 +79,11 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
 }
 
 function Stat({ value, label, accent, bg, border }: { value: number; label: string; accent: string; bg: string; border: string }) {
+  const { colors } = useTheme();
   return (
     <View style={[styles.stat, { backgroundColor: bg, borderColor: border }]}>
       <Text style={[styles.statValue, { color: accent }]}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={[styles.statLabel, { color: colors.inkSoft }]}>{label}</Text>
     </View>
   );
 }
@@ -81,7 +92,7 @@ const HERO = 240;
 
 const styles = StyleSheet.create({
   hero: { height: HERO, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  wash: { ...StyleSheet.absoluteFill, backgroundColor: '#fff', opacity: 0.55 },
+  wash: { ...StyleSheet.absoluteFill, opacity: 0.55 },
   /** Transparent layout box — tart sits on the tile hero, matching home. */
   plate: {
     width: 140,
@@ -93,24 +104,22 @@ const styles = StyleSheet.create({
   deco: { position: 'absolute' },
   wave: { position: 'absolute', bottom: -1, left: 0 },
   body: { flex: 1, alignItems: 'center', paddingHorizontal: 24, gap: 6 },
-  title: { fontFamily: fonts.displayBold, fontSize: 36, color: colors.azulejoDeep },
-  subtitle: { fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.inkSoft },
+  title: { fontFamily: fonts.displayBold, fontSize: 36 },
+  subtitle: { fontFamily: fonts.bodyMedium, fontSize: 16 },
   stats: { flexDirection: 'row', gap: 10, marginTop: 14, alignSelf: 'stretch' },
   stat: { flex: 1, alignItems: 'center', paddingVertical: 14, borderRadius: radii.md, borderWidth: 1.5 },
   statValue: { fontFamily: fonts.displayBold, fontSize: 32 },
-  statLabel: { fontFamily: fonts.bodyBold, fontSize: 12, color: colors.inkSoft },
+  statLabel: { fontFamily: fonts.bodyBold, fontSize: 12 },
   primary: {
     marginTop: 20,
     alignSelf: 'stretch',
     paddingVertical: 16,
     borderRadius: radii.lg,
     alignItems: 'center',
-    backgroundColor: colors.azulejo,
     borderBottomWidth: 5,
-    borderBottomColor: colors.azulejoDeep,
   },
   pressed: { transform: [{ translateY: 2 }], borderBottomWidth: 3 },
-  primaryLabel: { color: '#fff', fontSize: 22, fontFamily: fonts.displayBold },
+  primaryLabel: { fontSize: 22, fontFamily: fonts.displayBold },
   secondary: { alignSelf: 'stretch', paddingVertical: 12, alignItems: 'center' },
-  secondaryLabel: { color: colors.azulejo, fontSize: 17, fontFamily: fonts.display },
+  secondaryLabel: { fontSize: 17, fontFamily: fonts.display },
 });
