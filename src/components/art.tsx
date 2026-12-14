@@ -1,11 +1,14 @@
 import { useId } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View, type ImageStyle, type StyleProp } from 'react-native';
 import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
 /** In-app mascot: tart + napkin cutout (transparent; no icon frame / azulejo border). */
 const NATA_MASCOT = require('../../assets/images/nata-mascot.png');
+/** Soft sticker illustrations for Lisbon cultural accents. */
+const LISBON_TRAM = require('../../assets/images/lisbon-tram.png');
+const BELEM_TOWER = require('../../assets/images/belem-tower.png');
 
 type TileProps = {
   width: number;
@@ -123,6 +126,81 @@ export function Estrela({ size = 28, color = colors.coral }: { size?: number; co
       <Circle cx="38" cy="44" r="2" fill="#fff" fillOpacity={0.6} />
       <Circle cx="62" cy="44" r="2" fill="#fff" fillOpacity={0.6} />
     </Svg>
+  );
+}
+
+type MotifProps = {
+  size?: number;
+  /** Opacity for soft background ornaments (default fully opaque). */
+  opacity?: number;
+  style?: StyleProp<ImageStyle>;
+};
+
+/** Classic Lisbon yellow Remodelado tram (eléctrico) sticker. */
+export function LisboaTram({ size = 72, opacity = 1, style }: MotifProps) {
+  const height = Math.round(size * 0.75);
+  return (
+    <Image
+      source={LISBON_TRAM}
+      accessibilityIgnoresInvertColors
+      accessibilityLabel="Eléctrico de Lisboa"
+      resizeMode="contain"
+      style={[{ width: size, height, opacity }, style]}
+    />
+  );
+}
+
+/** Torre de Belém sticker — warm limestone with azulejo bands. */
+export function TorreBelem({ size = 64, opacity = 1, style }: MotifProps) {
+  const height = Math.round(size * 1.24);
+  return (
+    <Image
+      source={BELEM_TOWER}
+      accessibilityIgnoresInvertColors
+      accessibilityLabel="Torre de Belém"
+      resizeMode="contain"
+      style={[{ width: size, height, opacity }, style]}
+    />
+  );
+}
+
+/**
+ * Soft azulejo corner flourish (SVG) — cobalt scroll on white, for hero corners.
+ * `corner` rotates the motif into place; default is top-left.
+ */
+export function AzulejoCorner({
+  size = 36,
+  color = colors.azulejo,
+  corner = 'tl',
+  opacity = 0.88,
+}: {
+  size?: number;
+  color?: string;
+  corner?: 'tl' | 'tr' | 'bl' | 'br';
+  opacity?: number;
+}) {
+  const rotate =
+    corner === 'tr' ? '90deg' : corner === 'br' ? '180deg' : corner === 'bl' ? '270deg' : '0deg';
+  return (
+    <View style={{ width: size, height: size, opacity, transform: [{ rotate }] }}>
+      <Svg width={size} height={size} viewBox="0 0 48 48">
+        <Path d="M0 9 A9 9 0 0 0 9 0 L0 0 Z" fill={color} fillOpacity={0.85} />
+        <Path
+          d="M2 22 C2 14 8 6 18 4 C12 10 10 16 12 22 C8 20 4 20 2 22 Z"
+          fill={color}
+          fillOpacity={0.55}
+        />
+        <Path
+          d="M22 2 C14 2 6 8 4 18 C10 12 16 10 22 12 C20 8 20 4 22 2 Z"
+          fill={color}
+          fillOpacity={0.55}
+        />
+        <Circle cx="11" cy="11" r="3.2" fill={color} fillOpacity={0.75} />
+        <Circle cx="11" cy="11" r="1.3" fill={colors.tile} fillOpacity={0.9} />
+        <Circle cx="20" cy="6" r="1.4" fill={color} fillOpacity={0.45} />
+        <Circle cx="6" cy="20" r="1.4" fill={color} fillOpacity={0.45} />
+      </Svg>
+    </View>
   );
 }
 
