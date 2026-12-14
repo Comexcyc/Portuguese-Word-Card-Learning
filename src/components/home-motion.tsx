@@ -106,14 +106,20 @@ export function BouncingNata({ size = 112, bounce = true }: NataMotionProps) {
     outputRange: bounce ? [1, 1.06] : [1, 1],
   });
 
-  const pressScaleX = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
-  const pressScaleY = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] });
+  const pressScaleX = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] });
+  const pressScaleY = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.9] });
+  /** Soft 3D tilt while pressed / reacting (logo art stays the source of truth). */
+  const tiltX = squish.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '14deg'] });
   const reactRotate = react.interpolate({
     inputRange: [0, 0.35, 0.7, 1],
-    outputRange: ['0deg', '-10deg', '8deg', '0deg'],
+    outputRange: ['0deg', '-12deg', '10deg', '0deg'],
   });
-  const reactLift = react.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, -14, 0] });
-  const reactPop = react.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 1.12, 1] });
+  const reactTilt = react.interpolate({
+    inputRange: [0, 0.4, 1],
+    outputRange: ['0deg', '-8deg', '0deg'],
+  });
+  const reactLift = react.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, -16, 0] });
+  const reactPop = react.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 1.1, 1] });
   const starOpacity = react.interpolate({ inputRange: [0, 0.2, 0.75, 1], outputRange: [0, 1, 1, 0] });
   const starScale = react.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.4, 1.15, 0.7] });
 
@@ -183,7 +189,10 @@ export function BouncingNata({ size = 112, bounce = true }: NataMotionProps) {
             alignItems: 'center',
             justifyContent: 'center',
             transform: [
+              { perspective: 700 },
               { translateY: reactLift },
+              { rotateX: tiltX },
+              { rotateY: reactTilt },
               { scaleX: pressScaleX },
               { scaleY: pressScaleY },
               { scale: reactPop },
