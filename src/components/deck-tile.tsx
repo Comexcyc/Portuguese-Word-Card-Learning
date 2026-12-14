@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FloatingEmoji } from '@/components/home-motion';
 import type { Deck } from '@/lib/decks';
 import { colors, fonts, radii, shadow } from '@/theme';
 
@@ -43,7 +44,9 @@ export function DeckTile({ deck, selected, width, onPress }: Props) {
       ]}
     >
       <View style={styles.top}>
-        <Text style={styles.emoji}>{deck.emoji}</Text>
+        <FloatingEmoji active={selected && !empty}>
+          <Text style={styles.emoji}>{deck.emoji}</Text>
+        </FloatingEmoji>
         {selected ? (
           <View style={styles.check}>
             <Text style={styles.checkMark}>✓</Text>
