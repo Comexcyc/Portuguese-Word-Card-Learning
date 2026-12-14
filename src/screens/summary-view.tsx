@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { Estrela, Sardinha, TilePattern, Wave } from '@/components/art';
+import { AzulejoCorner, Estrela, LisboaTram, Sardinha, TilePattern, TorreBelem, Wave } from '@/components/art';
 import { BouncingNata } from '@/components/home-motion';
 import { ScreenContainer } from '@/components/screen-container';
 import { colors, fonts, radii } from '@/theme';
@@ -21,17 +21,26 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
       <View style={[styles.hero, { width }]}>
         <TilePattern width={width} height={HERO} />
         <View pointerEvents="none" style={styles.wash} />
+        <View pointerEvents="none" style={[styles.deco, { left: 10, top: 10 }]}>
+          <AzulejoCorner size={30} corner="tl" opacity={0.7} />
+        </View>
+        <View pointerEvents="none" style={[styles.deco, { right: 10, top: 10 }]}>
+          <AzulejoCorner size={30} corner="tr" opacity={0.7} />
+        </View>
         <View style={styles.plate}>
           <BouncingNata size={140} bounce={false} />
         </View>
-        <View pointerEvents="none" style={[styles.deco, { left: 26, top: 34 }]}>
-          <Estrela size={28} color={colors.custard} />
+        <View pointerEvents="none" style={[styles.deco, { left: 18, top: 40 }]}>
+          <TorreBelem size={44} opacity={0.92} />
         </View>
-        <View pointerEvents="none" style={[styles.deco, { right: 28, top: 50 }]}>
-          <Estrela size={22} />
+        <View pointerEvents="none" style={[styles.deco, { right: 22, top: 44 }]}>
+          <Estrela size={22} color={colors.custard} />
         </View>
-        <View pointerEvents="none" style={[styles.deco, { right: 18, bottom: 46 }]}>
-          <Sardinha size={50} flip />
+        <View pointerEvents="none" style={[styles.deco, { right: 14, bottom: 42 }]}>
+          <LisboaTram size={68} opacity={0.95} />
+        </View>
+        <View pointerEvents="none" style={[styles.deco, { left: 16, bottom: 44 }]}>
+          <Sardinha size={44} />
         </View>
         <View pointerEvents="none" style={styles.wave}>
           <Wave width={width} />

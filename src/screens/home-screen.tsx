@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { Estrela, TilePattern, Wave } from '@/components/art';
+import { AzulejoCorner, Estrela, LisboaTram, TilePattern, TorreBelem, Wave } from '@/components/art';
 import { DeckPicker } from '@/components/deck-picker';
 import {
   BouncingNata,
@@ -54,22 +54,25 @@ export function HomeScreen() {
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         <View style={[styles.hero, { width, height: heroHeight }]}>
           <SoftTileShimmer width={width} height={heroHeight} />
+          <View pointerEvents="none" style={[styles.deco, { left: 10, top: 12 }]}>
+            <AzulejoCorner size={34} corner="tl" opacity={0.72} />
+          </View>
+          <View pointerEvents="none" style={[styles.deco, { right: 10, top: 12 }]}>
+            <AzulejoCorner size={34} corner="tr" opacity={0.72} />
+          </View>
           <View style={styles.arch}>
             <BouncingNata size={138} />
           </View>
-          <View pointerEvents="none" style={[styles.deco, { left: 22, top: 30 }]}>
-            <Estrela size={26} />
+          <View pointerEvents="none" style={[styles.deco, { left: 16, top: 44 }]}>
+            <TorreBelem size={52} opacity={0.94} />
           </View>
-          <View pointerEvents="none" style={[styles.deco, { right: 24, top: 50 }]}>
-            <Estrela size={20} color={colors.custard} />
+          <View pointerEvents="none" style={[styles.deco, { right: 18, top: 38 }]}>
+            <Estrela size={22} color={colors.custard} />
           </View>
-          <SwimmingSardinha style={[styles.deco, { left: 18, bottom: 36 }]} size={54} />
-          <SwimmingSardinha
-            style={[styles.deco, { right: 16, bottom: 46 }]}
-            size={44}
-            flip
-            color="#9CC6EE"
-          />
+          <View pointerEvents="none" style={[styles.deco, { right: 14, bottom: 42 }]}>
+            <LisboaTram size={78} opacity={0.96} />
+          </View>
+          <SwimmingSardinha style={[styles.deco, { left: 16, bottom: 34 }]} size={48} />
           <View pointerEvents="none" style={styles.wave}>
             <Wave width={width} />
           </View>
