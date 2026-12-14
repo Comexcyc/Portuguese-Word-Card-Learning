@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Mark } from '@/components/mark';
 import { GRADES } from '@/lib/grades';
+import { hapticForGrade } from '@/lib/haptics';
 import { fonts, radii } from '@/theme';
 import { useTheme } from '@/theme-context';
 import type { Grade } from '@/types/word';
@@ -25,7 +26,10 @@ export function GradeButtons({ disabled, onGrade }: Props) {
             accessibilityRole="button"
             accessibilityLabel={`${zh} ${sub}`}
             disabled={disabled}
-            onPress={() => onGrade(grade)}
+            onPress={() => {
+              hapticForGrade(grade);
+              onGrade(grade);
+            }}
             style={({ pressed }) => [
               styles.button,
               shadow,
