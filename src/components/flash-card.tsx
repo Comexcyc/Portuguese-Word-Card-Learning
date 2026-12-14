@@ -87,39 +87,57 @@ export function FlashCard({ word, flipped, onToggle, onOpenVariants }: Props) {
           { transform: [{ perspective: 1000 }, { rotateY: backRotate }] },
         ]}
       >
+        {/*
+          Same as the front: face-level absoluteFill so padding/edges flip too. A second fill
+          inside the scroll host covers the content box; box-none keeps audio / Formas tappable.
+        */}
+        <Pressable
+          onPress={onToggle}
+          accessibilityRole="button"
+          accessibilityLabel="翻回正面"
+          style={StyleSheet.absoluteFill}
+        />
         <TileBand color={colors.azulejo} background={colors.tile} />
         <ScrollView
-          style={{ alignSelf: 'stretch' }}
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', gap: 12 }}
+          style={styles.backScroll}
+          contentContainerStyle={styles.backScrollContent}
+          pointerEvents="box-none"
         >
-          <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel="翻回正面">
-            <View pointerEvents="none" style={[styles.textBlock, styles.backBlock]}>
-              <WordVisual word={word} active={flipped} height={visualHeight} />
-              <Text style={[styles.meaningZh, { color: colors.azulejoDeep }]}>{word.meaningZh}</Text>
-              <Text style={[styles.meaningEn, { color: colors.inkSoft }]}>{word.meaningEn}</Text>
-              {word.example ? (
-                <View
-                  style={[
-                    styles.exampleBox,
-                    { backgroundColor: colors.tile, borderLeftColor: colors.custard },
-                  ]}
-                >
-                  <Text style={[styles.examplePt, { color: colors.ink }]}>{word.example}</Text>
-                  {word.exampleZh ? (
-                    <Text style={[styles.exampleZh, { color: colors.azulejoDeep }]}>{word.exampleZh}</Text>
-                  ) : null}
-                  {word.exampleEn ? (
-                    <Text style={[styles.exampleEn, { color: colors.inkSoft }]}>{word.exampleEn}</Text>
-                  ) : null}
-                </View>
-              ) : null}
+          <View style={styles.backFlipHost}>
+            <Pressable
+              onPress={onToggle}
+              importantForAccessibility="no"
+              style={StyleSheet.absoluteFill}
+            />
+            <View pointerEvents="box-none" style={styles.backColumn}>
+              <View pointerEvents="none" style={[styles.textBlock, styles.backBlock]}>
+                <WordVisual word={word} active={flipped} height={visualHeight} />
+                <Text style={[styles.meaningZh, { color: colors.azulejoDeep }]}>{word.meaningZh}</Text>
+                <Text style={[styles.meaningEn, { color: colors.inkSoft }]}>{word.meaningEn}</Text>
+                {word.example ? (
+                  <View
+                    style={[
+                      styles.exampleBox,
+                      { backgroundColor: colors.tile, borderLeftColor: colors.custard },
+                    ]}
+                  >
+                    <Text style={[styles.examplePt, { color: colors.ink }]}>{word.example}</Text>
+                    {word.exampleZh ? (
+                      <Text style={[styles.exampleZh, { color: colors.azulejoDeep }]}>{word.exampleZh}</Text>
+                    ) : null}
+                    {word.exampleEn ? (
+                      <Text style={[styles.exampleEn, { color: colors.inkSoft }]}>{word.exampleEn}</Text>
+                    ) : null}
+                  </View>
+                ) : null}
+              </View>
+              <View style={styles.backActions}>
+                {word.example ? (
+                  <PronunciationButtons text={word.example} clip={getExampleClip(word.id)} />
+                ) : null}
+                {onOpenVariants && hasVariants(word.id) ? <FormasButton onPress={onOpenVariants} /> : null}
+              </View>
             </View>
-          </Pressable>
-          <View style={styles.backActions}>
-            {word.example ? (
-              <PronunciationButtons text={word.example} clip={getExampleClip(word.id)} />
-            ) : null}
-            {onOpenVariants && hasVariants(word.id) ? <FormasButton onPress={onOpenVariants} /> : null}
           </View>
         </ScrollView>
       </Animated.View>
@@ -181,6 +199,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   audio: { marginTop: 8 },
+  backScroll: { alignSelf: 'stretch', flex: 1 },
+  backScrollContent: { flexGrow: 1 },
+  backFlipHost: { flexGrow: 1, alignSelf: 'stretch' },
+  backColumn: { flexGrow: 1, justifyContent: 'center', gap: 12 },
   backActions: { alignItems: 'center', gap: 10 },
   hint: {
     position: 'absolute',
