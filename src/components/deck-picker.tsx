@@ -5,7 +5,7 @@ import type { Deck, DeckId } from '@/lib/decks';
 import { colors, fonts } from '@/theme';
 
 const PADDING = 20;
-const GAP = 12;
+const GAP = 14;
 const MAX_WIDTH = 560;
 
 type Props = {
@@ -43,7 +43,7 @@ export function DeckPicker({ decks, selected, onSelect }: Props) {
 
 const styles = StyleSheet.create({
   section: { alignSelf: 'center', gap: GAP },
-  heading: { fontFamily: fonts.displayBold, fontSize: 22, color: colors.azulejoDeep },
-  sub: { marginTop: -8, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.inkSoft },
+  heading: { fontFamily: fonts.display, fontSize: 22, color: colors.azulejoDeep },
+  sub: { marginTop: -6, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.inkSoft, opacity: 0.92 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
 });
