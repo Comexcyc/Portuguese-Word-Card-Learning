@@ -136,6 +136,7 @@ export function StudyScreen() {
             word={word}
             flipped={flipped}
             onToggle={() => setFlipped((f) => !f)}
+            onOpenVariants={() => router.push({ pathname: '/variants', params: { wordId: word.id } })}
           />
         </View>
 
