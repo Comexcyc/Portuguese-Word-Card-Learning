@@ -80,6 +80,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.tile,
     borderRadius: 28,
+    overflow: 'hidden',
     marginBottom: 10,
   },
   deco: { position: 'absolute' },

@@ -186,6 +186,8 @@ export function BouncingNata({ size = 112, bounce = true }: NataMotionProps) {
           style={{
             width: size,
             height: size,
+            borderRadius: size * 0.22,
+            overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',
             transform: [
