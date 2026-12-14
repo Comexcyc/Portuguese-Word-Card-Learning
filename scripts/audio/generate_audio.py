@@ -3,8 +3,8 @@
 
 Voice:   Piper `pt_PT-tugão-medium` (CC0 dataset, espeak-ng voice `pt` = European Portuguese).
          Only pt-PT quality available on rhasspy/piper-voices (no high; BR voices unused).
-Encoder: ffmpeg -> mono 22.05 kHz MP3 @ 96 kbps, silence trimmed, slight high-shelf,
-         loudness normalised for phone speakers.
+Encoder: ffmpeg -> mono 22.05 kHz MP3 @ 96 kbps, silence trimmed, warm speech EQ
+         (no bright high-shelf), loudness normalised for phone speakers.
 Output:  assets/audio/words/<id>.mp3, assets/audio/examples/<id>.mp3,
          assets/audio/manifest.json (input hashes so reruns only redo changed clips),
          src/data/audio-clips.ts (generated require() map used by the app).
@@ -48,14 +48,17 @@ SYN_NOISE_SCALE = 0.4
 SYN_NOISE_W_SCALE = 0.3
 
 # Bump when the voice, text cleanup or encoder settings change so every clip is re-recorded.
-RECIPE = 'piper-pt_PT-tugao-medium|mp3-22050-mono-96k|trim+highshelf+loudnorm-16|noise0.4|len1.05|v2'
+# v3: drop bright high-shelf (was harsh/刺耳); warmer mid + mild de-ess instead.
+RECIPE = 'piper-pt_PT-tugao-medium|mp3-22050-mono-96k|trim+warm-eq+loudnorm-16|noise0.4|len1.05|v3'
 FFMPEG_FILTER = (
     # Keep a hair more lead-in so plosives are not clipped; pad a short tail for natural stop.
     'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,'
     'areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse,'
-    # Mild presence boost for consonants dulled by neural TTS + phone speakers.
-    'treble=g=2.5:f=3500,'
-    # Hotter target for mobile listening without clipping.
+    # Warm speech EQ: slight low warmth + soft presence; cut sibilance instead of boosting treble.
+    'equalizer=f=180:t=q:w=0.9:g=1.5,'
+    'equalizer=f=2200:t=q:w=1.0:g=0.8,'
+    'equalizer=f=6500:t=q:w=1.1:g=-3.5,'
+    # Even volume for phone speakers without a bright edge.
     'loudnorm=I=-16:TP=-1.5:LRA=11'
 )
 

@@ -4,8 +4,8 @@ import { speakPortuguese, type SpeechRate } from '@/lib/speech';
 import { colors, fonts, radii } from '@/theme';
 
 const RATES: { rate: SpeechRate; label: string }[] = [
-  { rate: 1.0, label: '🔊 常速 1.0x' },
-  { rate: 0.75, label: '🐢 慢速 0.75x' },
+  { rate: 0.9, label: '🔊 学习语速 0.9x' },
+  { rate: 0.7, label: '🐢 更慢 0.7x' },
 ];
 
 /** `clip` is the bundled pt-PT recording; without it the system voice reads `text`. */
