@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { TilePattern } from '@/components/art';
+import { FormasButton } from '@/components/formas-button';
 import { PronunciationButtons } from '@/components/pronunciation-buttons';
 import { WordVisual } from '@/components/word-visual';
 import { getExampleClip, getWordClip } from '@/lib/audio-clips';
+import { hasVariants } from '@/lib/variants';
 import { frontText, posLabel } from '@/lib/word-display';
 import { colors, fonts, radii } from '@/theme';
 import type { Word } from '@/types/word';
@@ -13,9 +15,11 @@ type Props = {
   word: Word;
   flipped: boolean;
   onToggle: () => void;
+  /** Opens the optional variants screen; only used when curated forms exist. */
+  onOpenVariants?: () => void;
 };
 
-export function FlashCard({ word, flipped, onToggle }: Props) {
+export function FlashCard({ word, flipped, onToggle, onOpenVariants }: Props) {
   const [progress] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -85,7 +89,10 @@ export function FlashCard({ word, flipped, onToggle }: Props) {
             </View>
           ) : null}
         </View>
-        {word.example ? <PronunciationButtons text={word.example} clip={getExampleClip(word.id)} /> : null}
+        <View style={styles.backActions}>
+          {word.example ? <PronunciationButtons text={word.example} clip={getExampleClip(word.id)} /> : null}
+          {onOpenVariants && hasVariants(word.id) ? <FormasButton onPress={onOpenVariants} /> : null}
+        </View>
       </Animated.View>
     </View>
   );
@@ -151,6 +158,7 @@ const styles = StyleSheet.create({
     color: colors.azulejoDeep,
   },
   audio: { marginTop: 8 },
+  backActions: { alignItems: 'center', gap: 10 },
   hint: { position: 'absolute', bottom: 16, fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.inkFaint },
   meaningZh: { fontFamily: fonts.displayBold, fontSize: 34, textAlign: 'center', color: colors.azulejoDeep },
   meaningEn: { fontFamily: fonts.bodyMedium, fontSize: 20, textAlign: 'center', color: colors.inkSoft },

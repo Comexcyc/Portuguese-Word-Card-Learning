@@ -38,8 +38,9 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test scripts/check-srs.test.ts scripts/check-visuals.test.ts scripts/check-vocabulary.test.ts scripts/check-audio.test.ts",
+    "test": "tsx --test scripts/check-srs.test.ts scripts/check-visuals.test.ts scripts/check-vocabulary.test.ts scripts/check-audio.test.ts scripts/check-variants.test.ts",
     "validate:words": "node scripts/validate-words.mjs",
+    "validate:variants": "tsx --test scripts/check-variants.test.ts",
     "audio:generate": "python3 scripts/audio/generate_audio.py"
   },
   "private": true
