@@ -1,7 +1,8 @@
 import { useEffect, useId, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, Path, Pattern, Rect } from 'react-native-svg';
 
+import { Pictogram } from '@/components/pictogram';
 import { getWordVisual, type VisualPattern, type WordVisual as Visual } from '@/lib/word-visual';
 import { useTheme } from '@/theme-context';
 import type { Word } from '@/types/word';
@@ -33,7 +34,7 @@ export function WordVisual({ word, active, height = 88 }: Props) {
     ]).start();
   }, [active, pop]);
 
-  const size = Math.round(height * ([0.5, 0.44, 0.36, 0.3][Math.min(visual.emoji.length, 4) - 1] ?? 0.3));
+  const size = Math.round(height * ([0.67, 0.59, 0.49, 0.4][Math.min(visual.emoji.length, 4) - 1] ?? 0.3));
   const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] });
   const tilt = visual.motif === 'action' ? '-6deg' : '0deg';
 
@@ -60,9 +61,7 @@ export function WordVisual({ word, active, height = 88 }: Props) {
         ]}
       >
         {visual.emoji.map((e, i) => (
-          <Text key={`${e}-${i}`} style={[styles.emoji, { fontSize: size, lineHeight: Math.round(size * 1.3) }]}>
-            {e}
-          </Text>
+          <Pictogram key={`${e}-${i}`} name={e} size={size} />
         ))}
       </Animated.View>
     </View>
@@ -229,7 +228,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 18,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 2.5,
@@ -238,7 +237,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 3 },
     elevation: 3,
   },
-  emoji: { includeFontPadding: false, textAlign: 'center' },
   motion: { position: 'absolute', top: 0, bottom: 0, left: '8%' },
   sparkle: { position: 'absolute' },
 });

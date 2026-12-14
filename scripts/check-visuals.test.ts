@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import palette from '../src/data/pictogram-colors.json';
+import drawings from '../src/data/pictograms.json';
+import { decks } from '../src/lib/decks';
 import { WORD_EMOJI } from '../src/data/word-emoji';
 import { SCENES, words } from '../src/data/words';
 import { getWordVisual } from '../src/lib/word-visual';
@@ -39,4 +42,15 @@ test('motif follows part of speech and unknown words fall back to defaults', () 
   const inScene = getWordVisual({ ...base, scene: 'restaurant' });
   assert.equal(inScene.source, 'fallback');
   assert.equal(inScene.emoji[0], '🍽️');
+});
+
+test('all card and deck pictograms have local shapes and both palettes', () => {
+  const keys = new Set([...decks.map(d => d.emoji), ...Array.from(WORD_EMOJI.values()).flat(), '🔊', '🔈']);
+  for (const key of keys) {
+    const xml = (drawings as Record<string, string>)[key];
+    assert.ok(xml, 'missing illustration ' + key);
+    for (const [, token] of xml.matchAll(/@([A-Z])/g)) {
+      assert.ok(token in palette.light && token in palette.dark, key + ' missing ' + token);
+    }
+  }
 });

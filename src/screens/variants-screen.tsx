@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Pictogram } from '@/components/pictogram';
 import { ScreenContainer } from '@/components/screen-container';
 import { useSpeechRate } from '@/components/speech-rate';
 import { words } from '@/data/words';
@@ -96,7 +97,7 @@ function FormRow({ form }: { form: VariantForm }) {
               pressed && { backgroundColor: colors.line, transform: [{ scale: 0.97 }] },
             ]}
           >
-            <Text style={styles.playLabel}>{clip != null ? '🔊' : '🔈'}</Text>
+            <Pictogram name="🔊" size={22} />
           </Pressable>
         </View>
         {form.meaningZh ? <Text style={[styles.formZh, { color: colors.ink }]}>{form.meaningZh}</Text> : null}
@@ -160,7 +161,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     borderWidth: 1.5,
   },
-  playLabel: { fontSize: 16 },
   formZh: { fontFamily: fonts.bodyMedium, fontSize: 15 },
   formEn: { fontFamily: fonts.body, fontSize: 13 },
   footer: {

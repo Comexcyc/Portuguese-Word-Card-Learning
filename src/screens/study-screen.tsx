@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Pictogram } from '@/components/pictogram';
 import { FlashCard } from '@/components/flash-card';
 import { GradeButtons } from '@/components/grade-buttons';
 import { ProgressTrack } from '@/components/progress-track';
@@ -89,12 +90,17 @@ export function StudyScreen() {
     return (
       <ScreenContainer edges={['bottom', 'left', 'right']}>
         <View style={styles.empty}>
-          <Text style={styles.emptyEmoji}>{deck.emoji}</Text>
+          <Pictogram name={deck.emoji} size={56} />
           <Text style={[styles.emptyTitle, { color: colors.azulejoDeep }]}>这个卡组还没有单词</Text>
-          <Text style={[styles.emptySub, { color: colors.inkSoft }]}>Ainda não há palavras · 换一个场景试试</Text>
+          <Text style={[styles.emptySub, { color: colors.inkSoft }]}>
+            Ainda não há palavras · 换一个场景试试
+          </Text>
           <Pressable
             accessibilityRole="button"
-            style={[styles.emptyButton, { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep }]}
+            style={[
+              styles.emptyButton,
+              { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
+            ]}
             onPress={() => router.back()}
           >
             <Text style={[styles.emptyButtonLabel, { color: colors.onAzulejo }]}>返回选择场景 · Voltar</Text>
@@ -134,9 +140,8 @@ export function StudyScreen() {
                 },
               ]}
             >
-              <Text style={[styles.chipLabel, { color: colors.azulejoDeep }]}>
-                {sceneDeck.emoji} {sceneDeck.zh}
-              </Text>
+              <Pictogram name={sceneDeck.emoji} size={18} />
+              <Text style={[styles.chipLabel, { color: colors.azulejoDeep }]}>{sceneDeck.zh}</Text>
             </View>
           </View>
         ) : null}
@@ -162,13 +167,18 @@ export function StudyScreen() {
         ) : (
           <Pressable
             accessibilityRole="button"
-            style={[styles.emptyButton, { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep }]}
+            style={[
+              styles.emptyButton,
+              { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
+            ]}
             onPress={() => {
               stopSpeaking();
               setFlipped(true);
             }}
           >
-            <Text style={[styles.emptyButtonLabel, { color: colors.onAzulejo, textAlign: 'center' }]}>查看释义</Text>
+            <Text style={[styles.emptyButtonLabel, { color: colors.onAzulejo, textAlign: 'center' }]}>
+              查看释义
+            </Text>
           </Pressable>
         )}
       </View>
@@ -179,11 +189,18 @@ export function StudyScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, gap: 10, maxWidth: 560, width: '100%', alignSelf: 'center' },
   deckRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  chip: { paddingVertical: 4, paddingHorizontal: 12, borderRadius: radii.lg, borderWidth: 1.5 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: radii.lg,
+    borderWidth: 1.5,
+  },
   chipLabel: { fontFamily: fonts.bodyBold, fontSize: 13 },
   cardArea: { flex: 1 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  emptyEmoji: { fontSize: 56 },
   emptyTitle: { fontFamily: fonts.displayBold, fontSize: 24 },
   emptySub: { fontFamily: fonts.bodyMedium, fontSize: 15, textAlign: 'center' },
   emptyButton: {

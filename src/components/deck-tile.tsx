@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Mark } from '@/components/mark';
+import { Pictogram } from '@/components/pictogram';
 import { FloatingEmoji } from '@/components/home-motion';
 import type { Deck } from '@/lib/decks';
 import { fonts, radii, surfaceAccent, surfaceTint } from '@/theme';
@@ -54,14 +56,14 @@ export function DeckTile({ deck, selected, width, onPress }: Props) {
     >
       <View style={[styles.top, deck.id === 'all' && { gap: 6 }]}>
         <FloatingEmoji active={selected && !empty}>
-          <Text style={styles.emoji}>{deck.emoji}</Text>
+          <Pictogram name={deck.emoji} size={34} />
         </FloatingEmoji>
         {deck.id !== 'all' && !selected && (
           <Text style={[styles.count, { color: colors.inkSoft }]}>{count} 词</Text>
         )}
         {selected ? (
           <View style={[styles.check, { backgroundColor: colors.azulejo, borderColor: colors.line }]}>
-            <Text style={[styles.checkMark, { color: colors.onAzulejo }]}>✓</Text>
+            <Mark name="✓" color={colors.onAzulejo} />
           </View>
         ) : null}
       </View>
@@ -94,7 +96,6 @@ const styles = StyleSheet.create({
   },
   empty: { opacity: 0.5 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  emoji: { fontSize: 25 },
   check: {
     width: 24,
     height: 24,
@@ -103,7 +104,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1.5,
   },
-  checkMark: { fontSize: 13, fontFamily: fonts.bodyBold },
   zh: { fontWeight: '600', fontFamily: fonts.display, fontSize: 17 },
   pt: { fontFamily: fonts.bodyMedium, fontSize: 12, opacity: 0.9 },
   count: { fontFamily: fonts.bodyBold, fontSize: 12 },

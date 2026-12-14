@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Mark } from '@/components/mark';
 import { GRADES } from '@/lib/grades';
 import { fonts, radii } from '@/theme';
 import { useTheme } from '@/theme-context';
@@ -40,7 +41,7 @@ export function GradeButtons({ disabled, onGrade }: Props) {
               pressed && !disabled && styles.pressed,
             ]}
           >
-            <Text style={[styles.mark, { color: tone.label }]}>{tone.mark}</Text>
+            <Mark name={tone.mark} color={tone.label} />
             <Text
               style={[styles.label, { color: tone.label }]}
               numberOfLines={1}
@@ -84,12 +85,6 @@ const styles = StyleSheet.create({
     opacity: 0.9,
     shadowOpacity: 0.04,
     elevation: 1,
-  },
-  mark: {
-    fontSize: 14,
-    lineHeight: 17,
-    fontFamily: fonts.displayMedium,
-    opacity: 0.88,
   },
   label: {
     fontSize: 13,
