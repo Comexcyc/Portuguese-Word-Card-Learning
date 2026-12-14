@@ -2,7 +2,9 @@
 """Generate the bundled pt-PT pronunciation clips (offline TTS, no API keys).
 
 Voice:   Piper `pt_PT-tugão-medium` (CC0 dataset, espeak-ng voice `pt` = European Portuguese).
-Encoder: ffmpeg -> mono 22.05 kHz MP3 @ 24 kbps, silence trimmed, loudness normalised.
+         Only pt-PT quality available on rhasspy/piper-voices (no high; BR voices unused).
+Encoder: ffmpeg -> mono 22.05 kHz MP3 @ 96 kbps, silence trimmed, slight high-shelf,
+         loudness normalised for phone speakers.
 Output:  assets/audio/words/<id>.mp3, assets/audio/examples/<id>.mp3,
          assets/audio/manifest.json (input hashes so reruns only redo changed clips),
          src/data/audio-clips.ts (generated require() map used by the app).
@@ -36,12 +38,25 @@ VOICE_FILES = {
     'pt_PT-tugao-medium.onnx.json': ('pt_PT-tug%C3%A3o-medium.onnx.json', None),
 }
 
+# Native Piper rate; keep it (upsampling adds size without new speech detail).
+SAMPLE_RATE = 22050
+# 96 kbps mono keeps fricatives (s/ʃ/f) that 24 kbps crushed; ~4× size vs previous pack.
+BITRATE = '96k'
+# Synthesis knobs (applied in main once piper is importable): slightly slower + less noise.
+SYN_LENGTH_SCALE = 1.05
+SYN_NOISE_SCALE = 0.4
+SYN_NOISE_W_SCALE = 0.3
+
 # Bump when the voice, text cleanup or encoder settings change so every clip is re-recorded.
-RECIPE = 'piper-pt_PT-tugao-medium|mp3-22050-mono-24k|trim+loudnorm-18|v1'
+RECIPE = 'piper-pt_PT-tugao-medium|mp3-22050-mono-96k|trim+highshelf+loudnorm-16|noise0.4|len1.05|v2'
 FFMPEG_FILTER = (
-    'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,'
-    'areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.10,areverse,'
-    'loudnorm=I=-18:TP=-1.5:LRA=11'
+    # Keep a hair more lead-in so plosives are not clipped; pad a short tail for natural stop.
+    'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,'
+    'areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12,areverse,'
+    # Mild presence boost for consonants dulled by neural TTS + phone speakers.
+    'treble=g=2.5:f=3500,'
+    # Hotter target for mobile listening without clipping.
+    'loudnorm=I=-16:TP=-1.5:LRA=11'
 )
 
 
@@ -70,8 +85,8 @@ def encode(wav_bytes: bytes, out: Path) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         ['ffmpeg', '-loglevel', 'error', '-y', '-i', 'pipe:0', '-af', FFMPEG_FILTER,
-         '-ac', '1', '-ar', '22050', '-c:a', 'libmp3lame', '-b:a', '24k', '-map_metadata', '-1',
-         '-write_xing', '0', str(out)],
+         '-ac', '1', '-ar', str(SAMPLE_RATE), '-c:a', 'libmp3lame', '-b:a', BITRATE,
+         '-map_metadata', '-1', '-write_xing', '0', str(out)],
         input=wav_bytes, check=True)
 
 
@@ -83,12 +98,19 @@ def main() -> None:
     args = ap.parse_args()
 
     from piper import PiperVoice  # imported late so --help works without piper
+    from piper.config import SynthesisConfig
 
     words = json.loads(subprocess.run(
         ['node', str(ROOT / 'scripts/audio/export-words.mjs')], cwd=ROOT, check=True, capture_output=True, text=True).stdout)
     if args.limit:
         words = words[: args.limit]
 
+    syn_config = SynthesisConfig(
+        length_scale=SYN_LENGTH_SCALE,
+        noise_scale=SYN_NOISE_SCALE,
+        noise_w_scale=SYN_NOISE_W_SCALE,
+        volume=1.0,
+    )
     voice = PiperVoice.load(str(ensure_voice()))
     old = json.loads(MANIFEST.read_text()) if MANIFEST.exists() and not args.force else {}
     manifest = {'recipe': RECIPE, 'words': {}, 'examples': {}}
@@ -112,7 +134,7 @@ def main() -> None:
         for out, text in jobs:
             buf = io.BytesIO()
             with wave.open(buf, 'wb') as f:
-                voice.synthesize_wav(text, f)
+                voice.synthesize_wav(text, f, syn_config=syn_config)
             futures.append(pool.submit(encode, buf.getvalue(), out))
         for i, fut in enumerate(futures, 1):
             fut.result()

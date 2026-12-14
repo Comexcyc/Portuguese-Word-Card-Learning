@@ -36,9 +36,11 @@ export function speakPortuguese(text: string, rate: SpeechRate = 1.0, clip?: num
   try {
     if (!audioModeReady) {
       audioModeReady = true;
-      setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+      // Pause other apps while a clip plays so soft consonants are not masked.
+      setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'doNotMix' }).catch(() => {});
     }
     const next = createAudioPlayer(clip);
+    next.volume = 1.0;
     next.shouldCorrectPitch = true;
     next.setPlaybackRate(rate, 'high');
     player = next;
