@@ -55,7 +55,7 @@ export function HomeScreen() {
         <View style={[styles.hero, { width, height: heroHeight }]}>
           <SoftTileShimmer width={width} height={heroHeight} />
           <View style={styles.arch}>
-            <BouncingNata size={112} />
+            <BouncingNata size={128} />
           </View>
           <View pointerEvents="none" style={[styles.deco, { left: 22, top: 30 }]}>
             <Estrela size={26} />
@@ -120,19 +120,14 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   arch: {
-    width: 160,
-    height: 166,
+    width: 140,
+    height: 140,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 20,
     backgroundColor: colors.tile,
-    borderTopLeftRadius: 80,
-    borderTopRightRadius: 80,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-    borderWidth: 3,
-    borderColor: colors.azulejo,
-    marginBottom: 14,
+    borderRadius: 28,
+    marginBottom: 10,
+    ...shadow,
   },
   deco: { position: 'absolute' },
   wave: { position: 'absolute', bottom: -1, left: 0 },

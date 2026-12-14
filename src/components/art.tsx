@@ -1,8 +1,11 @@
 import { useId } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, Path, Pattern, Rect } from 'react-native-svg';
+import { Image, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Defs, Path, Pattern, Rect } from 'react-native-svg';
 
 import { colors } from '@/theme';
+
+/** Official logo artwork (3D-rendered pastel de nata) used as the in-app mascot. */
+const NATA_MASCOT = require('../../assets/images/nata-mascot.png');
 
 type TileProps = {
   width: number;
@@ -56,48 +59,23 @@ export function TilePattern({
   );
 }
 
-type NataProps = { size?: number; face?: boolean };
+type NataProps = {
+  size?: number;
+  /** Kept for call-site compat; logo artwork always includes the face. */
+  face?: boolean;
+};
 
-/** Pastel de nata: fluted pastry cup, custard top with burnt caramel spots. */
-export function PastelDeNata({ size = 96, face = true }: NataProps) {
+/**
+ * Pastel de nata mascot — the real logo 3D render (not a hand-drawn SVG stand-in).
+ */
+export function PastelDeNata({ size = 96 }: NataProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Ellipse cx="50" cy="92" rx="30" ry="4" fill={colors.azulejoDeep} fillOpacity={0.12} />
-      <Path d="M12 46 L22 86 Q50 96 78 86 L88 46 Z" fill="#F0BE6F" />
-      <Path
-        d="M12 46 L22 86 Q50 96 78 86 L88 46 Z"
-        fill="none"
-        stroke="#D99A45"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M30 52 L33 88 M42 54 L43 92 M58 54 L57 92 M70 52 L67 88"
-        stroke="#D99A45"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <Ellipse cx="50" cy="46" rx="41" ry="17" fill="#F7D08A" stroke="#D99A45" strokeWidth="2.5" />
-      <Ellipse cx="50" cy="45" rx="33" ry="12.5" fill={colors.custard} />
-      <Ellipse cx="38" cy="40" rx="6" ry="2.4" fill={colors.caramel} fillOpacity={0.85} />
-      <Ellipse cx="66" cy="42" rx="7" ry="2.6" fill={colors.caramel} fillOpacity={0.85} />
-      <Ellipse cx="55" cy="51" rx="4" ry="1.6" fill={colors.caramel} fillOpacity={0.7} />
-      {face ? (
-        <G>
-          <Circle cx="41" cy="47" r="2.3" fill={colors.ink} />
-          <Circle cx="59" cy="47" r="2.3" fill={colors.ink} />
-          <Ellipse cx="34" cy="51.5" rx="3.4" ry="2" fill={colors.coral} fillOpacity={0.5} />
-          <Ellipse cx="66" cy="51.5" rx="3.4" ry="2" fill={colors.coral} fillOpacity={0.5} />
-          <Path
-            d="M45.5 50.5 Q50 55 54.5 50.5"
-            fill="none"
-            stroke={colors.ink}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </G>
-      ) : null}
-    </Svg>
+    <Image
+      source={NATA_MASCOT}
+      accessibilityIgnoresInvertColors
+      resizeMode="contain"
+      style={{ width: size, height: size }}
+    />
   );
 }
 
