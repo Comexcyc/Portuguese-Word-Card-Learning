@@ -22,7 +22,7 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
         <TilePattern width={width} height={HERO} />
         <View pointerEvents="none" style={styles.wash} />
         <View style={styles.plate}>
-          <BouncingNata size={132} bounce={false} />
+          <BouncingNata size={140} bounce={false} />
         </View>
         <View pointerEvents="none" style={[styles.deco, { left: 26, top: 34 }]}>
           <Estrela size={28} color={colors.custard} />
@@ -73,14 +73,12 @@ const HERO = 240;
 const styles = StyleSheet.create({
   hero: { height: HERO, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   wash: { ...StyleSheet.absoluteFill, backgroundColor: '#fff', opacity: 0.55 },
+  /** Transparent layout box — tart sits on the tile hero, matching home. */
   plate: {
     width: 140,
     height: 140,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.tile,
-    borderRadius: 28,
-    overflow: 'hidden',
     marginBottom: 10,
   },
   deco: { position: 'absolute' },
