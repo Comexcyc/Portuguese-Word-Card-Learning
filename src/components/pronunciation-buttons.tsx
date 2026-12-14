@@ -2,7 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useSpeechRate } from '@/components/speech-rate';
 import { speakPortuguese, type SpeechRate } from '@/lib/speech';
-import { colors, fonts, radii } from '@/theme';
+import { fonts, radii } from '@/theme';
+import { useTheme } from '@/theme-context';
 
 const RATES: { rate: SpeechRate; label: string }[] = [
   { rate: 0.9, label: '学习 0.9×' },
@@ -13,6 +14,7 @@ const RATES: { rate: SpeechRate; label: string }[] = [
 /** `clip` is the bundled pt-PT recording; without it the system voice reads `text`. */
 export function PronunciationButtons({ text, clip }: { text: string; clip?: number }) {
   const { rate: selectedRate, setRate } = useSpeechRate();
+  const { colors } = useTheme();
   return (
     <View style={styles.row}>
       {RATES.map(({ rate, label }) => (
@@ -25,9 +27,22 @@ export function PronunciationButtons({ text, clip }: { text: string; clip?: numb
             setRate(rate);
             void speakPortuguese(text, rate, clip);
           }}
-          style={({ pressed }) => [styles.button, rate === selectedRate && styles.primary, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: colors.azulejoSoft },
+            rate === selectedRate && { backgroundColor: colors.azulejo },
+            pressed && styles.pressed,
+          ]}
         >
-          <Text style={[styles.label, rate === selectedRate && { color: colors.tile }]}>{label}</Text>
+          <Text
+            style={[
+              styles.label,
+              { color: colors.azulejoDeep },
+              rate === selectedRate && { color: colors.onAzulejo },
+            ]}
+          >
+            {label}
+          </Text>
         </Pressable>
       ))}
     </View>
@@ -36,14 +51,12 @@ export function PronunciationButtons({ text, clip }: { text: string; clip?: numb
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 6, justifyContent: 'center', flexWrap: 'wrap' },
-  primary: { backgroundColor: colors.azulejo },
   button: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 9,
     borderRadius: radii.md,
-    backgroundColor: colors.azulejoSoft,
   },
   pressed: { opacity: 0.76, transform: [{ scale: 0.97 }] },
-  label: { fontFamily: fonts.bodyBold, fontSize: 13, color: colors.azulejoDeep },
+  label: { fontFamily: fonts.bodyBold, fontSize: 13 },
 });

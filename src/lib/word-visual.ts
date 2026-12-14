@@ -1,6 +1,6 @@
 import { SCENES } from '@/data/words';
 import { WORD_EMOJI } from '@/data/word-emoji';
-import { colors } from '@/theme';
+import { type ColorSchemeName, palettes, surfaceAccent, surfaceTint } from '@/theme';
 import type { PartOfSpeech, SceneId, Word } from '@/types/word';
 
 /** Repeating background motif drawn behind the emoji; each scene gets its own so a deck feels like one visual family. */
@@ -66,29 +66,36 @@ const MOTIF: Record<PartOfSpeech, VisualMotif> = {
   other: 'symbol',
 };
 
-/** Words outside every scene take their colours from the part of speech instead. */
-const POS_STYLE: Record<PartOfSpeech, { tint: string; accent: string; emoji: string }> = {
-  noun: { tint: colors.azulejoSoft, accent: colors.azulejo, emoji: '🐟' },
-  verb: { tint: colors.custardSoft, accent: colors.caramel, emoji: '🏃' },
-  adjective: { tint: colors.coralSoft, accent: colors.coral, emoji: '✨' },
-  adverb: { tint: colors.seaSoft, accent: colors.sea, emoji: '🧭' },
-  other: { tint: colors.azulejoMist, accent: colors.inkSoft, emoji: '🔗' },
-};
+/** Words outside every scene take their colours from the part of speech instead (light tokens as base). */
+function posStyle(scheme: ColorSchemeName): Record<PartOfSpeech, { tint: string; accent: string; emoji: string }> {
+  const c = palettes[scheme];
+  return {
+    noun: { tint: c.azulejoSoft, accent: c.azulejo, emoji: '🐟' },
+    verb: { tint: c.custardSoft, accent: c.caramel, emoji: '🏃' },
+    adjective: { tint: c.coralSoft, accent: c.coral, emoji: '✨' },
+    adverb: { tint: c.seaSoft, accent: c.sea, emoji: '🧭' },
+    other: { tint: c.azulejoMist, accent: c.inkSoft, emoji: '🔗' },
+  };
+}
 
 const sceneById = new Map(SCENES.map((scene) => [scene.id, scene]));
 
 /** Picks the card-back visual: per-word emoji, scene pattern + colours (or part-of-speech colours), part-of-speech motif. */
-export function getWordVisual(word: Word): WordVisual {
+export function getWordVisual(word: Word, scheme: ColorSchemeName = 'light'): WordVisual {
+  // Guard against `.map(getWordVisual)` passing the array index as the 2nd arg.
+  const mode: ColorSchemeName = scheme === 'dark' ? 'dark' : 'light';
   const scene = word.scene ? sceneById.get(word.scene) : undefined;
-  const pos = POS_STYLE[word.partOfSpeech];
+  const pos = posStyle(mode)[word.partOfSpeech];
   const picked = WORD_EMOJI.get(word.id);
   const emoji = picked ?? [scene?.emoji ?? pos.emoji];
+  const rawTint = scene?.tint ?? pos.tint;
+  const rawAccent = scene?.accent ?? pos.accent;
   return {
     emoji,
     motif: MOTIF[word.partOfSpeech],
     pattern: scene ? SCENE_PATTERN[scene.id] : 'tiles',
-    tint: scene?.tint ?? pos.tint,
-    accent: scene?.accent ?? pos.accent,
+    tint: scene ? surfaceTint(rawTint, mode) : rawTint,
+    accent: scene ? surfaceAccent(rawAccent, mode) : rawAccent,
     source: picked ? 'word' : 'fallback',
   };
 }

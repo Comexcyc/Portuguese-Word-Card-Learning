@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { GRADES } from '@/lib/grades';
-import { colors, fonts, radii, shadow } from '@/theme';
+import { fonts, radii } from '@/theme';
+import { useTheme } from '@/theme-context';
 import type { Grade } from '@/types/word';
 
 type Props = {
@@ -9,51 +10,14 @@ type Props = {
   onGrade: (grade: Grade) => void;
 };
 
-type Tone = {
-  bg: string;
-  border: string;
-  label: string;
-  sub: string;
-  mark: string;
-};
-
 /** Soft pastel chips — coral custard sea azulejo, hardest → easiest. */
-const TONES: Record<Grade, Tone> = {
-  again: {
-    bg: colors.coralSoft,
-    border: '#F2B8AB',
-    label: '#D44E3A',
-    sub: '#B85A48',
-    mark: '↻',
-  },
-  hard: {
-    bg: colors.custardSoft,
-    border: '#EFD48A',
-    label: colors.caramel,
-    sub: '#A86A2E',
-    mark: '~',
-  },
-  good: {
-    bg: colors.seaSoft,
-    border: '#9FD9CE',
-    label: '#0F8A78',
-    sub: '#2A7A6C',
-    mark: '✓',
-  },
-  easy: {
-    bg: colors.azulejoSoft,
-    border: '#B7CBE8',
-    label: colors.azulejo,
-    sub: colors.azulejoDeep,
-    mark: '★',
-  },
-};
-
 export function GradeButtons({ disabled, onGrade }: Props) {
+  const { grades, shadow } = useTheme();
+
   return (
     <View style={styles.row}>
       {GRADES.map(({ grade, zh, sub }) => {
-        const tone = TONES[grade];
+        const tone = grades[grade];
         return (
           <Pressable
             key={grade}
@@ -63,9 +27,14 @@ export function GradeButtons({ disabled, onGrade }: Props) {
             onPress={() => onGrade(grade)}
             style={({ pressed }) => [
               styles.button,
+              shadow,
               {
                 backgroundColor: tone.bg,
                 borderColor: tone.border,
+                shadowOpacity: 0.08,
+                shadowRadius: 10,
+                shadowOffset: { width: 0, height: 4 },
+                elevation: 2,
               },
               disabled && styles.disabled,
               pressed && !disabled && styles.pressed,
@@ -108,11 +77,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
-    ...shadow,
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
   },
   disabled: { opacity: 0.38 },
   pressed: {
