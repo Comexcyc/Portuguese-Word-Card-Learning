@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { Estrela, PastelDeNata, Sardinha, TilePattern, Wave } from '@/components/art';
+import { Estrela, Sardinha, TilePattern, Wave } from '@/components/art';
+import { BouncingNata } from '@/components/home-motion';
 import { ScreenContainer } from '@/components/screen-container';
 import { colors, fonts, radii } from '@/theme';
 
@@ -21,7 +22,7 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
         <TilePattern width={width} height={HERO} />
         <View pointerEvents="none" style={styles.wash} />
         <View style={styles.plate}>
-          <PastelDeNata size={120} />
+          <BouncingNata size={120} bounce={false} />
         </View>
         <View pointerEvents="none" style={[styles.deco, { left: 26, top: 34 }]}>
           <Estrela size={28} color={colors.custard} />

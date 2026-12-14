@@ -1,15 +1,16 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
   Platform,
+  Pressable,
   StyleSheet,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
-import { PastelDeNata, Sardinha, TilePattern } from '@/components/art';
+import { Estrela, PastelDeNata, Sardinha, TilePattern } from '@/components/art';
 import { colors } from '@/theme';
 
 /** JS driver on web (native module missing); native driver elsewhere for transform/opacity. */
@@ -75,15 +76,140 @@ export function SwimmingSardinha({ size = 54, color, flip = false, style }: Swim
   );
 }
 
-/** Soft bounce for the pastel de nata in the hero arch. */
-export function BouncingNata({ size = 112 }: { size?: number }) {
-  const t = useLoop(2000);
-  const y = t.interpolate({ inputRange: [0, 1], outputRange: [0, -11] });
-  const scale = t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] });
+type NataMotionProps = {
+  size?: number;
+  /** Idle float loop (home hero). */
+  bounce?: boolean;
+};
+
+/**
+ * Pastel de nata with optional idle bounce + tap play:
+ * press squish, spring release, soft wiggle, and a brief star pop.
+ */
+export function BouncingNata({ size = 112, bounce = true }: NataMotionProps) {
+  const idle = useLoop(2000);
+  const [squish] = useState(() => new Animated.Value(0));
+  const [react] = useState(() => new Animated.Value(0));
+  const [showStars, setShowStars] = useState(false);
+  const reacting = useRef(false);
+  const starTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (starTimer.current) clearTimeout(starTimer.current);
+    };
+  }, []);
+
+  const idleY = idle.interpolate({ inputRange: [0, 1], outputRange: bounce ? [0, -11] : [0, 0] });
+  const idleScale = idle.interpolate({
+    inputRange: [0, 1],
+    outputRange: bounce ? [1, 1.06] : [1, 1],
+  });
+
+  const pressScaleX = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
+  const pressScaleY = squish.interpolate({ inputRange: [0, 1], outputRange: [1, 0.88] });
+  const reactRotate = react.interpolate({
+    inputRange: [0, 0.35, 0.7, 1],
+    outputRange: ['0deg', '-10deg', '8deg', '0deg'],
+  });
+  const reactLift = react.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, -14, 0] });
+  const reactPop = react.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 1.12, 1] });
+  const starOpacity = react.interpolate({ inputRange: [0, 0.2, 0.75, 1], outputRange: [0, 1, 1, 0] });
+  const starScale = react.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.4, 1.15, 0.7] });
+
+  const playTap = () => {
+    if (reacting.current) return;
+    reacting.current = true;
+    setShowStars(true);
+    if (starTimer.current) clearTimeout(starTimer.current);
+
+    Animated.parallel([
+      Animated.spring(squish, {
+        toValue: 0,
+        friction: 5,
+        tension: 160,
+        useNativeDriver: USE_NATIVE,
+      }),
+      Animated.sequence([
+        Animated.timing(react, {
+          toValue: 1,
+          duration: 520,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: USE_NATIVE,
+        }),
+        Animated.timing(react, {
+          toValue: 0,
+          duration: 0,
+          useNativeDriver: USE_NATIVE,
+        }),
+      ]),
+    ]).start(() => {
+      reacting.current = false;
+    });
+
+    starTimer.current = setTimeout(() => setShowStars(false), 560);
+  };
 
   return (
-    <Animated.View style={{ transform: [{ translateY: y }, { scale }] }}>
-      <PastelDeNata size={size} />
+    <Animated.View style={{ transform: [{ translateY: idleY }, { scale: idleScale }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Pastel de nata · 戳一戳蛋挞"
+        hitSlop={8}
+        onPressIn={() => {
+          Animated.spring(squish, {
+            toValue: 1,
+            friction: 7,
+            tension: 220,
+            useNativeDriver: USE_NATIVE,
+          }).start();
+        }}
+        onPressOut={() => {
+          if (!reacting.current) {
+            Animated.spring(squish, {
+              toValue: 0,
+              friction: 6,
+              tension: 180,
+              useNativeDriver: USE_NATIVE,
+            }).start();
+          }
+        }}
+        onPress={playTap}
+      >
+        <Animated.View
+          style={{
+            width: size,
+            height: size,
+            alignItems: 'center',
+            justifyContent: 'center',
+            transform: [
+              { translateY: reactLift },
+              { scaleX: pressScaleX },
+              { scaleY: pressScaleY },
+              { scale: reactPop },
+              { rotate: reactRotate },
+            ],
+          }}
+        >
+          <PastelDeNata size={size} />
+          {showStars ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[styles.starBurst, { opacity: starOpacity, transform: [{ scale: starScale }] }]}
+            >
+              <View style={[styles.star, { top: 0, left: size * 0.06 }]}>
+                <Estrela size={Math.round(size * 0.26)} color={colors.custard} />
+              </View>
+              <View style={[styles.star, { top: 6, right: size * 0.02 }]}>
+                <Estrela size={Math.round(size * 0.22)} />
+              </View>
+              <View style={[styles.star, { bottom: size * 0.14, left: -2 }]}>
+                <Estrela size={Math.round(size * 0.18)} color={colors.coral} />
+              </View>
+            </Animated.View>
+          ) : null}
+        </Animated.View>
+      </Pressable>
     </Animated.View>
   );
 }
@@ -135,4 +261,6 @@ export function FloatingEmoji({ children, active }: { children: ReactNode; activ
 
 const styles = StyleSheet.create({
   wash: { ...StyleSheet.absoluteFill, backgroundColor: colors.tile },
+  starBurst: { ...StyleSheet.absoluteFill },
+  star: { position: 'absolute' },
 });

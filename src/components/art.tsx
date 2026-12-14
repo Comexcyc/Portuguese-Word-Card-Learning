@@ -69,163 +69,242 @@ export function TilePattern({
 
 type NataProps = { size?: number; face?: boolean };
 
-/** Soft-3D pastel de nata: flaky puff layers, golden custard, caramel spots, cute face. */
+/**
+ * Pastel de nata mascot matched to the app logo style:
+ * top-down round tart, wavy flaky crust, glossy custard, happy closed eyes.
+ */
 export function PastelDeNata({ size = 96, face = true }: NataProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const pastryGrad = `nata-pastry-${uid}`;
-  const rimGrad = `nata-rim-${uid}`;
-  const custardGrad = `nata-custard-${uid}`;
-  const caramelGrad = `nata-caramel-${uid}`;
-  const shineGrad = `nata-shine-${uid}`;
   const shadowGrad = `nata-shadow-${uid}`;
+  const crustGrad = `nata-crust-${uid}`;
+  const crustDeep = `nata-crust-deep-${uid}`;
+  const custardGrad = `nata-custard-${uid}`;
+  const shineGrad = `nata-shine-${uid}`;
+  const blushGrad = `nata-blush-${uid}`;
+
+  // Wavy outer crust silhouette (logo-like irregular puff rim).
+  const crustOuter =
+    'M50 7 C57 7 63 8 68 11 C72 8 79 11 83 15 C87 16 92 21 94 27 C97 30 98 37 97 43 ' +
+    'C99 49 98 56 95 61 C97 67 94 74 90 78 C91 84 86 89 80 92 C76 96 69 97 63 97 ' +
+    'C57 100 52 98 50 98 C46 99 40 99 35 97 C28 98 21 95 17 90 C12 88 8 82 8 76 ' +
+    'C5 71 4 64 5 58 C3 52 4 45 7 40 C5 33 8 26 13 22 C14 16 20 12 26 11 ' +
+    'C31 7 38 8 43 8 C46 6 48 6 50 7 Z';
+  const crustMid =
+    'M50 16 C56 16 61 17 65 20 C69 18 74 20 77 24 C81 26 84 31 85 36 C88 40 87 46 86 50 ' +
+    'C88 55 86 60 83 64 C85 69 81 74 77 77 C73 81 67 82 62 83 C57 86 52 85 50 85 ' +
+    'C46 86 41 85 37 83 C31 83 25 80 22 76 C18 73 15 67 16 63 C13 58 14 52 15 48 ' +
+    'C13 43 15 38 19 35 C18 29 22 25 27 23 C32 19 38 20 42 20 C46 18 48 18 50 16 Z';
+  const crustInner =
+    'M50 24 C56 24 61 25 65 28 C69 26 74 29 77 33 C81 35 83 40 84 44 C87 48 86 53 85 57 ' +
+    'C87 61 85 66 82 69 C83 74 80 78 76 81 C72 85 66 86 62 87 C57 90 53 89 50 89 ' +
+    'C46 90 41 89 37 87 C32 87 26 84 23 80 C19 77 16 72 17 68 C14 64 14 58 15 54 ' +
+    'C13 49 15 44 18 41 C17 35 21 30 26 28 C30 24 36 25 40 25 C44 23 47 23 50 24 Z';
 
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Defs>
-        <RadialGradient id={shadowGrad} cx="50%" cy="50%" rx="50%" ry="50%">
-          <Stop offset="0%" stopColor={colors.azulejoDeep} stopOpacity={0.22} />
-          <Stop offset="70%" stopColor={colors.azulejoDeep} stopOpacity={0.08} />
-          <Stop offset="100%" stopColor={colors.azulejoDeep} stopOpacity={0} />
+        <RadialGradient id={shadowGrad} cx="50%" cy="45%" rx="55%" ry="55%">
+          <Stop offset="0%" stopColor="#123A7A" stopOpacity={0.2} />
+          <Stop offset="65%" stopColor="#123A7A" stopOpacity={0.08} />
+          <Stop offset="100%" stopColor="#123A7A" stopOpacity={0} />
         </RadialGradient>
-        <LinearGradient id={pastryGrad} x1="18%" y1="20%" x2="82%" y2="95%">
-          <Stop offset="0%" stopColor="#FFE2A8" />
-          <Stop offset="38%" stopColor="#F4C472" />
-          <Stop offset="72%" stopColor="#E0A14A" />
-          <Stop offset="100%" stopColor="#C98438" />
+        <RadialGradient id={crustGrad} cx="38%" cy="32%" rx="70%" ry="70%">
+          <Stop offset="0%" stopColor="#FFE7B5" />
+          <Stop offset="35%" stopColor="#F0C06A" />
+          <Stop offset="70%" stopColor="#D9953E" />
+          <Stop offset="100%" stopColor="#B86E28" />
+        </RadialGradient>
+        <LinearGradient id={crustDeep} x1="20%" y1="15%" x2="85%" y2="90%">
+          <Stop offset="0%" stopColor="#FFF3D4" stopOpacity={0.55} />
+          <Stop offset="40%" stopColor="#E8A84A" stopOpacity={0.15} />
+          <Stop offset="100%" stopColor="#8F4F1A" stopOpacity={0.35} />
         </LinearGradient>
-        <LinearGradient id={rimGrad} x1="10%" y1="0%" x2="90%" y2="100%">
-          <Stop offset="0%" stopColor="#FFF0D0" />
-          <Stop offset="45%" stopColor="#F7D08A" />
-          <Stop offset="100%" stopColor="#D9A04E" />
-        </LinearGradient>
-        <RadialGradient id={custardGrad} cx="42%" cy="38%" rx="58%" ry="62%">
-          <Stop offset="0%" stopColor="#FFF6D2" />
-          <Stop offset="35%" stopColor={colors.custard} />
-          <Stop offset="72%" stopColor="#F0B84A" />
-          <Stop offset="100%" stopColor="#E09A2E" />
+        <RadialGradient id={custardGrad} cx="40%" cy="36%" rx="62%" ry="62%">
+          <Stop offset="0%" stopColor="#FFF4C8" />
+          <Stop offset="40%" stopColor="#FFD36B" />
+          <Stop offset="78%" stopColor="#F0B03A" />
+          <Stop offset="100%" stopColor="#E09428" />
         </RadialGradient>
-        <RadialGradient id={caramelGrad} cx="40%" cy="35%" rx="55%" ry="55%">
-          <Stop offset="0%" stopColor="#8B4518" stopOpacity={0.95} />
-          <Stop offset="45%" stopColor={colors.caramel} stopOpacity={0.88} />
-          <Stop offset="100%" stopColor={colors.caramel} stopOpacity={0} />
-        </RadialGradient>
-        <RadialGradient id={shineGrad} cx="35%" cy="30%" rx="50%" ry="45%">
-          <Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.55} />
-          <Stop offset="55%" stopColor="#FFFFFF" stopOpacity={0.12} />
+        <RadialGradient id={shineGrad} cx="32%" cy="28%" rx="48%" ry="42%">
+          <Stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.7} />
+          <Stop offset="45%" stopColor="#FFFFFF" stopOpacity={0.18} />
           <Stop offset="100%" stopColor="#FFFFFF" stopOpacity={0} />
+        </RadialGradient>
+        <RadialGradient id={blushGrad} cx="50%" cy="50%" rx="50%" ry="50%">
+          <Stop offset="0%" stopColor="#F0674F" stopOpacity={0.55} />
+          <Stop offset="70%" stopColor="#F0674F" stopOpacity={0.22} />
+          <Stop offset="100%" stopColor="#F0674F" stopOpacity={0} />
         </RadialGradient>
       </Defs>
 
-      {/* Soft ground shadow */}
-      <Ellipse cx="50" cy="93" rx="32" ry="5.5" fill={`url(#${shadowGrad})`} />
+      {/* Soft drop shadow (logo grounding) */}
+      <Ellipse cx="52" cy="92" rx="36" ry="7" fill={`url(#${shadowGrad})`} />
 
-      {/* Pastry cup body — warm 3D fill */}
-      <Path d="M13 47 L22.5 86.5 Q50 97 77.5 86.5 L87 47 Z" fill={`url(#${pastryGrad})`} />
-      {/* Inner shade for cup depth */}
+      {/* Stacked napkins peeking under the tart — matches logo staging */}
+      <Rect x="16" y="78" width="70" height="16" rx="4" fill="#FFFFFF" stroke="#D7E2F2" strokeWidth="1.2" />
+      <Rect x="13" y="74" width="70" height="16" rx="4" fill="#FFFFFF" stroke="#C9D8EE" strokeWidth="1.2" />
+
+      {/* Tart body lifted so napkins stay visible */}
+      <G transform="translate(0, -8)">
+      {/* Outer flaky crust */}
+      <Path d={crustOuter} fill={`url(#${crustGrad})`} />
+      <Path d={crustOuter} fill={`url(#${crustDeep})`} />
+      <Path d={crustOuter} fill="none" stroke="#8F4F1A" strokeWidth="1.5" strokeLinejoin="round" />
+
+      {/* Concentric laminated rings (puff layers) */}
+      <Path d={crustMid} fill="none" stroke="#FFF3D0" strokeWidth="2.4" strokeOpacity={0.5} strokeLinejoin="round" />
+      <Path d={crustMid} fill="none" stroke="#A86528" strokeWidth="1.15" strokeOpacity={0.55} strokeLinejoin="round" />
       <Path
-        d="M22 52 L28 84 Q50 92 72 84 L78 52 Z"
-        fill="#B8742E"
-        fillOpacity={0.18}
-      />
-      {/* Outer stroke */}
-      <Path
-        d="M13 47 L22.5 86.5 Q50 97 77.5 86.5 L87 47 Z"
+        d={crustInner}
         fill="none"
-        stroke="#C98438"
-        strokeWidth="1.8"
+        stroke="#FFF8E4"
+        strokeWidth="2.6"
+        strokeOpacity={0.65}
+        strokeLinejoin="round"
+      />
+      <Path
+        d={crustInner}
+        fill="none"
+        stroke="#8F4F1A"
+        strokeWidth="1.2"
+        strokeOpacity={0.5}
         strokeLinejoin="round"
       />
 
-      {/* Flaky vertical puff ridges (lighter + darker pairs) */}
+      {/* Radial flake ridges — light then dark pairs for crisp layering */}
       <Path
-        d="M28 50 L31.5 87 M36.5 52 L38.5 90 M45 53 L46 92.5 M54 53 L54 92.5 M62.5 52 L61.5 90 M71 50 L68.5 87"
-        stroke="#FFF1C8"
+        d={
+          'M50 10 L50 22 M70 14 L65 27 M85 30 L75 40 M90 52 L78 52 M84 72 L72 66 ' +
+          'M68 90 L62 78 M50 93 L50 80 M32 90 L38 78 M16 72 L28 66 M10 52 L22 52 ' +
+          'M15 30 L25 40 M30 14 L35 27 M58 11 L56 22 M80 20 L72 32 M92 42 L80 46 ' +
+          'M88 62 L76 60 M76 84 L68 74 M40 92 L42 80 M20 84 L30 74 M8 64 L20 60 ' +
+          'M8 40 L20 44 M22 18 L32 28'
+        }
+        stroke="#FFF8E4"
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeOpacity={0.62}
+        fill="none"
+      />
+      <Path
+        d={
+          'M50 12 L50 23 M68 16 L64 28 M83 32 L74 41 M88 52 L77 52 M82 70 L71 65 ' +
+          'M66 88 L61 77 M50 91 L50 79 M34 88 L39 77 M18 70 L29 65 M12 52 L23 52 ' +
+          'M17 32 L26 41 M32 16 L36 28 M60 13 L58 23 M78 22 L71 33 M90 44 L79 47 ' +
+          'M86 64 L75 61 M74 82 L67 73 M42 90 L43 79 M22 82 L31 73 M10 62 L21 59 ' +
+          'M10 42 L21 45 M24 20 L33 29'
+        }
+        stroke="#7A4218"
+        strokeWidth="1.05"
+        strokeLinecap="round"
+        strokeOpacity={0.48}
+        fill="none"
+      />
+
+      {/* Top-left crust highlight ridge (logo lighting) */}
+      <Path
+        d="M28 18 Q40 12 52 14 Q62 16 70 22"
+        fill="none"
+        stroke="#FFFDF5"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeOpacity={0.55}
-        fill="none"
-      />
-      <Path
-        d="M31 51 L34 88 M40 53 L41.5 91 M50 54 L50 93 M59 53 L57.5 91 M68 51 L65.5 88"
-        stroke="#C98438"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeOpacity={0.55}
-        fill="none"
-      />
-      {/* Subtle horizontal flake bands */}
-      <Path
-        d="M18 58 Q50 64 82 58 M20 70 Q50 76 80 70 M24 80 Q50 86 76 80"
-        stroke="#FFF1C8"
-        strokeWidth="1.1"
-        strokeOpacity={0.35}
-        fill="none"
       />
 
-      {/* Fluted rim — stacked ellipses suggest laminated puff pastry */}
-      <Ellipse cx="50" cy="48" rx="42" ry="17.5" fill="#D9A04E" />
-      <Ellipse cx="50" cy="46.5" rx="41" ry="16.5" fill={`url(#${rimGrad})`} />
-      <Ellipse
+      {/* Inner crust shelf — thicker pastry ring like the logo */}
+      <Path d={crustInner} fill="#C98438" fillOpacity={0.45} />
+      <Circle cx="50" cy="52" r="25" fill="#8F4F1A" fillOpacity={0.12} />
+
+      {/* Glossy custard (smaller than crust so the rim reads clearly) */}
+      <Circle cx="50" cy="52" r="23.5" fill={`url(#${custardGrad})`} />
+      <Circle
         cx="50"
-        cy="45.5"
-        rx="38.5"
-        ry="14.5"
-        fill="none"
-        stroke="#FFF6DE"
-        strokeWidth="1.6"
-        strokeOpacity={0.65}
-      />
-      <Ellipse
-        cx="50"
-        cy="47.5"
-        rx="39"
-        ry="15"
+        cy="52"
+        r="23.5"
         fill="none"
         stroke="#C98438"
-        strokeWidth="1.2"
-        strokeOpacity={0.45}
+        strokeWidth="1.5"
+        strokeOpacity={0.5}
       />
+      <Ellipse cx="42" cy="44" rx="12" ry="7" fill={`url(#${shineGrad})`} />
+      <Ellipse cx="37" cy="41" rx="4.5" ry="2" fill="#FFFFFF" fillOpacity={0.38} />
+      <Ellipse cx="57" cy="58" rx="8" ry="4" fill="#C98438" fillOpacity={0.12} />
 
-      {/* Custard bowl */}
-      <Ellipse cx="50" cy="45" rx="33.5" ry="13" fill={`url(#${custardGrad})`} />
-      {/* Soft rim shadow under custard edge */}
-      <Ellipse cx="50" cy="50.5" rx="28" ry="4.2" fill="#C98438" fillOpacity={0.18} />
-      {/* Specular gloss */}
-      <Ellipse cx="40" cy="40" rx="14" ry="5.5" fill={`url(#${shineGrad})`} />
-
-      {/* Caramelized burnt patches — layered soft blobs */}
-      <Ellipse cx="36" cy="39.5" rx="7.5" ry="3.4" fill={`url(#${caramelGrad})`} />
-      <Ellipse cx="37.5" cy="39" rx="3.2" ry="1.4" fill="#5C2E12" fillOpacity={0.55} />
-      <Ellipse cx="67" cy="41.5" rx="8.5" ry="3.8" fill={`url(#${caramelGrad})`} />
-      <Ellipse cx="68.5" cy="41" rx="3.6" ry="1.5" fill="#6B3514" fillOpacity={0.5} />
-      <Ellipse cx="54" cy="49.5" rx="5.5" ry="2.2" fill={`url(#${caramelGrad})`} fillOpacity={0.85} />
-      <Ellipse cx="46" cy="42" rx="3.2" ry="1.3" fill={colors.caramel} fillOpacity={0.45} />
-      <Ellipse cx="58" cy="38.5" rx="2.6" ry="1.1" fill="#8B4518" fillOpacity={0.4} />
-      {/* Tiny toasted flecks */}
-      <Circle cx="42" cy="48" r="1.1" fill="#8B4518" fillOpacity={0.35} />
-      <Circle cx="62" cy="47" r="0.9" fill="#6B3514" fillOpacity={0.4} />
-      <Circle cx="50" cy="39" r="0.85" fill={colors.caramel} fillOpacity={0.5} />
+      {/* Caramelized spots — amber toast, not dark “chips” */}
+      <Path
+        d="M30 39 C33 36 39 36 40 40 C42 43 39 46 35 46 C31 47 28 43 30 39 Z"
+        fill="#A65C24"
+        fillOpacity={0.9}
+      />
+      <Path d="M33 39 C35 37 38 38 37 41 C36 42 33 42 33 39 Z" fill="#6B3514" fillOpacity={0.55} />
+      <Path
+        d="M62 37 C65 34 71 35 72 39 C73 43 69 45 65 44 C61 44 59 40 62 37 Z"
+        fill="#B8682A"
+        fillOpacity={0.88}
+      />
+      <Path d="M65 37 C67 36 70 37 69 40 C68 41 65 40 65 37 Z" fill="#6B3514" fillOpacity={0.5} />
+      <Path
+        d="M66 54 C69 52 74 53 74 57 C74 60 70 62 67 60 C64 59 64 56 66 54 Z"
+        fill="#A65C24"
+        fillOpacity={0.8}
+      />
+      <Path
+        d="M35 61 C38 58 43 59 44 63 C44 66 40 67 37 66 C33 65 33 63 35 61 Z"
+        fill="#B8682A"
+        fillOpacity={0.78}
+      />
+      <Ellipse cx="50" cy="64" rx="3.2" ry="1.8" fill="#C8742A" fillOpacity={0.55} />
+      <Circle cx="58" cy="46" r="1.3" fill="#8B4518" fillOpacity={0.45} />
+      <Circle cx="44" cy="48" r="1" fill="#A65C24" fillOpacity={0.4} />
+      {/* Tiny gloss dots on toast spots */}
+      <Circle cx="33" cy="38" r="0.9" fill="#fff" fillOpacity={0.4} />
+      <Circle cx="66" cy="36.5" r="0.8" fill="#fff" fillOpacity={0.35} />
 
       {face ? (
         <G>
-          {/* Soft eye whites for depth */}
-          <Circle cx="41" cy="46.8" r="3.1" fill="#FFF8E8" fillOpacity={0.55} />
-          <Circle cx="59" cy="46.8" r="3.1" fill="#FFF8E8" fillOpacity={0.55} />
-          <Circle cx="41" cy="47" r="2.35" fill={colors.ink} />
-          <Circle cx="59" cy="47" r="2.35" fill={colors.ink} />
-          <Circle cx="41.7" cy="46.2" r="0.75" fill="#fff" />
-          <Circle cx="59.7" cy="46.2" r="0.75" fill="#fff" />
-          <Ellipse cx="33.5" cy="51.5" rx="3.6" ry="2.1" fill={colors.coral} fillOpacity={0.48} />
-          <Ellipse cx="66.5" cy="51.5" rx="3.6" ry="2.1" fill={colors.coral} fillOpacity={0.48} />
+          {/* Soft blush */}
+          <Ellipse cx="37" cy="55" rx="5" ry="3.2" fill={`url(#${blushGrad})`} />
+          <Ellipse cx="63" cy="55" rx="5" ry="3.2" fill={`url(#${blushGrad})`} />
+          {/* Happy closed eyes + outer lashes (logo face) */}
           <Path
-            d="M45.5 50.5 Q50 55.2 54.5 50.5"
+            d="M35 48 Q40 43.5 45 48"
             fill="none"
-            stroke={colors.ink}
+            stroke="#2A1A12"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <Path
+            d="M55 48 Q60 43.5 65 48"
+            fill="none"
+            stroke="#2A1A12"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
+          <Path
+            d="M34.2 46.4 L32.6 44.6 M33.4 48.6 L31.6 48.2 M34 50.4 L32.6 51.4"
+            fill="none"
+            stroke="#2A1A12"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+          <Path
+            d="M65.8 46.4 L67.4 44.6 M66.6 48.6 L68.4 48.2 M66 50.4 L67.4 51.4"
+            fill="none"
+            stroke="#2A1A12"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+          />
+          {/* Soft smile */}
+          <Path
+            d="M46 56.5 Q50 60.5 54 56.5"
+            fill="none"
+            stroke="#2A1A12"
             strokeWidth="2"
             strokeLinecap="round"
           />
         </G>
       ) : null}
+      </G>
     </Svg>
   );
 }
