@@ -120,12 +120,14 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   arch: {
-    width: 148,
-    height: 148,
+    width: 140,
+    height: 140,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'transparent',
+    backgroundColor: colors.tile,
+    borderRadius: 28,
     marginBottom: 10,
+    ...shadow,
   },
   deco: { position: 'absolute' },
   wave: { position: 'absolute', bottom: -1, left: 0 },
