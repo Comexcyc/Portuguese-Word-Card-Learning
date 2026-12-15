@@ -3,7 +3,15 @@ import { test } from 'node:test';
 
 import { GRADES } from '../src/lib/grades';
 import { applyGrade, BOX_INTERVAL_DAYS, MAX_EASE, MIN_EASE, RETRY_DELAY_MS } from '../src/lib/srs';
-import { countDeck, createSession, gradeCurrent, pickSessionWords, SESSION_SIZE } from '../src/lib/study-session';
+import {
+  countDeck,
+  countDue,
+  createSession,
+  gradeCurrent,
+  pickReviewWords,
+  pickSessionWords,
+  SESSION_SIZE,
+} from '../src/lib/study-session';
 import type { Grade, Progress, Word } from '../src/types/word';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -112,4 +120,38 @@ test('session prefers due words, then new, then not-yet-due', () => {
 test('session never exceeds the round size', () => {
   const words = Array.from({ length: 50 }, (_, i) => word(`w${i}`));
   assert.equal(pickSessionWords(words, new Map(), NOON).length, SESSION_SIZE);
+});
+
+test('今日复习 draws only due words, soonest first, max 20', () => {
+  const words = Array.from({ length: 30 }, (_, i) => word(`w${i}`));
+  const progress = new Map<string, Progress>();
+  const learned = (id: string, nextReviewAt: number) =>
+    progress.set(id, { ...applyGrade(undefined, id, 'good', NOON), nextReviewAt });
+
+  // 25 due at staggered times, plus fresh and not-yet-due filler.
+  for (let i = 0; i < 25; i++) learned(`w${i}`, NOON - (25 - i) * DAY);
+  learned('w25', NOON + 5 * DAY); // not due
+  // w26–w29 remain fresh
+
+  const ids = pickReviewWords(words, progress, NOON).map((w) => w.id);
+  assert.equal(ids.length, SESSION_SIZE);
+  assert.deepEqual(
+    ids,
+    Array.from({ length: 20 }, (_, i) => `w${i}`),
+  );
+  assert.ok(!ids.includes('w25'));
+  assert.ok(!ids.includes('w26'));
+
+  const short = pickReviewWords(words, progress, NOON, 3).map((w) => w.id);
+  assert.deepEqual(short, ['w0', 'w1', 'w2']);
+  assert.equal(countDue(words, progress, NOON), 25);
+});
+
+test('今日复习 stays empty when nothing is due', () => {
+  const words = ['a', 'b', 'c'].map(word);
+  const progress = new Map<string, Progress>();
+  progress.set('a', { ...applyGrade(undefined, 'a', 'good', NOON), nextReviewAt: NOON + DAY });
+  assert.deepEqual(pickReviewWords(words, progress, NOON), []);
+  assert.equal(countDue(words, progress, NOON), 0);
+  assert.equal(pickReviewWords(words, new Map(), NOON).length, 0);
 });

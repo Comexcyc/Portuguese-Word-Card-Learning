@@ -64,6 +64,34 @@ export function pickSessionWords(
   return [...due.map((d) => d.word), ...fresh, ...early.map((d) => d.word)].slice(0, size);
 }
 
+/**
+ * Today's review round: only currently due words, soonest-due first, capped at `size`.
+ * Does not pad with fresh or not-yet-due words — a short due list means a short round.
+ */
+export function pickReviewWords(
+  words: Word[],
+  progress: ProgressMap,
+  now: number = Date.now(),
+  size: number = SESSION_SIZE,
+): Word[] {
+  const due: { word: Word; at: number }[] = [];
+  for (const word of words) {
+    const p = progress.get(word.id);
+    if (p && isDue(p, now)) due.push({ word, at: p.nextReviewAt });
+  }
+  due.sort((a, b) => a.at - b.at);
+  return due.map((d) => d.word).slice(0, size);
+}
+
+/** Distinct due count across `words` (caller passes the full lexicon for home). */
+export function countDue(words: Word[], progress: ProgressMap, now: number): number {
+  let due = 0;
+  for (const w of words) {
+    if (isDue(progress.get(w.id), now)) due++;
+  }
+  return due;
+}
+
 export function createSession(words: Word[]): StudySession {
   return { queue: [...words], total: words.length, step: 0, knownCount: 0, missedIds: [] };
 }
