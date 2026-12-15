@@ -51,6 +51,9 @@ export function countDeck(words: Word[], progress: ProgressMap, now: number): De
  * Words for one round: due reviews first (most overdue first), then unseen words in deck order,
  * then, only if the deck has nothing else left, words not due yet (soonest first) so a round is
  * never empty while the deck has words.
+ *
+ * Not-yet-due words last graded 「完全不会」(including「留到下次」) are skipped from that early
+ * refill — they only return when due (今日复习 / due bucket), so「再来一组」cannot resurface them.
  */
 export function pickSessionWords(
   words: Word[],
@@ -65,7 +68,7 @@ export function pickSessionWords(
     const p = progress.get(word.id);
     if (!p) fresh.push(word);
     else if (isDue(p, now)) due.push({ word, at: p.nextReviewAt });
-    else early.push({ word, at: p.nextReviewAt });
+    else if (p.lastGrade !== 'again') early.push({ word, at: p.nextReviewAt });
   }
   const byTime = (a: { at: number }, b: { at: number }) => a.at - b.at;
   due.sort(byTime);

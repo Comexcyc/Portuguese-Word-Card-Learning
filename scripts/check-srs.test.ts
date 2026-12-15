@@ -207,6 +207,25 @@ test('session prefers due words, then new, then not-yet-due', () => {
   assert.deepEqual(pickSessionWords(words, progress, NOON, 3).map((w) => w.id), ['d', 'c', 'a']);
 });
 
+test('scene refill skips 留到下次 words until due (single-word scene)', () => {
+  const scene = [word('hard')];
+  // Same schedule as grading 完全不会 then deferring: due in RETRY_DELAY_MS, not yet.
+  const deferred = applyGrade(undefined, 'hard', 'again', NOON);
+  assert.equal(deferred.nextReviewAt, NOON + RETRY_DELAY_MS);
+  assert.ok(!isDue(deferred, NOON));
+  const progress = new Map<string, Progress>([['hard', deferred]]);
+
+  // 「再来一组」right away must not resurface the deferred word via early refill.
+  assert.deepEqual(pickSessionWords(scene, progress, NOON), []);
+  assert.deepEqual(pickReviewWords(scene, progress, NOON), []);
+
+  // Once due, normal scene and 今日复习 both include it.
+  const later = deferred.nextReviewAt;
+  assert.ok(isDue(deferred, later));
+  assert.deepEqual(pickSessionWords(scene, progress, later).map((w) => w.id), ['hard']);
+  assert.deepEqual(pickReviewWords(scene, progress, later).map((w) => w.id), ['hard']);
+});
+
 test('session never exceeds the round size', () => {
   const words = Array.from({ length: 50 }, (_, i) => word(`w${i}`));
   assert.equal(pickSessionWords(words, new Map(), NOON).length, SESSION_SIZE);

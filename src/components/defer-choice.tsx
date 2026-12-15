@@ -23,7 +23,7 @@ export function DeferChoice({ disabled, onDefer, onRetry }: Props) {
         style={({ pressed }) => [
           styles.primary,
           shadow,
-          { backgroundColor: colors.coral, borderBottomColor: colors.caramel },
+          { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
           disabled && styles.disabled,
           pressed && !disabled && styles.pressed,
         ]}
