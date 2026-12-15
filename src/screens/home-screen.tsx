@@ -75,6 +75,7 @@ export function HomeScreen() {
   const startScene = () => router.push({ pathname: '/study', params: { deck: deck.id } });
   const startFresh = () => router.push({ pathname: '/study', params: { deck: deck.id, mode: 'fresh' } });
   const startReview = () => router.push({ pathname: '/study', params: { mode: 'review' } });
+  const startMatch = () => router.push({ pathname: '/study', params: { mode: 'match' } });
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']}>
@@ -130,17 +131,34 @@ export function HomeScreen() {
             <Text style={[styles.reviewPt, { color: colors.inkFaint }]}>Revisão de hoje · whole lexicon</Text>
           </View>
           {dueTotal > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={startReview}
-              style={({ pressed }) => [
-                styles.reviewCta,
-                { backgroundColor: colors.sea },
-                pressed && { opacity: 0.76 },
-              ]}
-            >
-              <Text style={[styles.reviewAction, { color: colors.onAzulejo }]}>开始复习 →</Text>
-            </Pressable>
+            <View style={styles.reviewActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="翻卡复习"
+                onPress={startReview}
+                style={({ pressed }) => [
+                  styles.reviewCta,
+                  { backgroundColor: colors.sea },
+                  pressed && { opacity: 0.76 },
+                ]}
+              >
+                <Text style={[styles.reviewAction, { color: colors.onAzulejo }]}>翻卡复习 →</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="配对复习"
+                onPress={startMatch}
+                style={({ pressed }) => [
+                  styles.reviewCtaSecondary,
+                  { borderColor: colors.azulejo, backgroundColor: colors.tile },
+                  pressed && { opacity: 0.76 },
+                ]}
+              >
+                <Text style={[styles.reviewActionSecondary, { color: colors.azulejo }]}>
+                  配对复习 · Emparelhar
+                </Text>
+              </Pressable>
+            </View>
           ) : (
             <Pressable
               accessibilityRole="button"
@@ -213,24 +231,34 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 4, overflow: 'hidden' },
   fill: { height: 6 },
   review: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'column',
+    alignItems: 'stretch',
     gap: 12,
     borderRadius: radii.lg,
     borderWidth: 1,
     paddingVertical: 14,
     paddingHorizontal: 16,
   },
-  reviewCopy: { flex: 1, gap: 2 },
+  reviewCopy: { gap: 2 },
   reviewTitle: { fontFamily: fonts.displayBold, fontSize: 20 },
   reviewMeta: { fontFamily: fonts.bodyMedium, fontSize: 14 },
   reviewPt: { fontFamily: fonts.bodyMedium, fontSize: 12 },
+  reviewActions: { gap: 8 },
   reviewCta: {
     borderRadius: radii.md,
     paddingVertical: 14,
     paddingHorizontal: 16,
+    alignItems: 'center',
+  },
+  reviewCtaSecondary: {
+    borderRadius: radii.md,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    borderWidth: 1.5,
   },
   reviewAction: { fontWeight: '700', fontSize: 15 },
+  reviewActionSecondary: { fontFamily: fonts.bodyBold, fontSize: 14 },
   bar: {
     alignItems: 'center',
     borderTopWidth: 1,

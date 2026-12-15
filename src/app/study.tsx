@@ -3,16 +3,18 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Pictogram } from '@/components/pictogram';
 import { getDeck } from '@/lib/decks';
+import { MatchReviewScreen } from '@/screens/match-review-screen';
 import { StudyScreen } from '@/screens/study-screen';
 
 export default function StudyRoute() {
   const { deck: deckParam, mode: modeParam } = useLocalSearchParams<{ deck?: string; mode?: string }>();
   const reviewMode = modeParam === 'review';
+  const matchMode = modeParam === 'match';
   const freshMode = modeParam === 'fresh';
   const deck = getDeck(deckParam);
-  const title = reviewMode ? '今日复习' : freshMode ? '学新词' : deck.zh;
-  const emoji = reviewMode || (freshMode && !deckParam) ? '🐟' : deck.emoji;
-  const screenKey = reviewMode ? 'review' : freshMode ? `fresh-${deck.id}` : deck.id;
+  const title = matchMode ? '配对复习' : reviewMode ? '今日复习' : freshMode ? '学新词' : deck.zh;
+  const emoji = matchMode || reviewMode || (freshMode && !deckParam) ? '🐟' : deck.emoji;
+  const screenKey = matchMode ? 'match' : reviewMode ? 'review' : freshMode ? `fresh-${deck.id}` : deck.id;
 
   return (
     <>
@@ -30,7 +32,7 @@ export default function StudyRoute() {
           ),
         }}
       />
-      <StudyScreen key={screenKey} />
+      {matchMode ? <MatchReviewScreen key={screenKey} /> : <StudyScreen key={screenKey} />}
     </>
   );
 }
