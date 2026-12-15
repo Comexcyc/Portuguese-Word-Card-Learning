@@ -18,6 +18,7 @@ import {
   createSession,
   gradeCurrent,
   isComplete,
+  pickFreshWords,
   pickReviewWords,
   pickSessionWords,
 } from '@/lib/study-session';
@@ -31,6 +32,7 @@ export function StudyScreen() {
   const { colors, scheme } = useTheme();
   const { deck: deckParam, mode: modeParam } = useLocalSearchParams<{ deck?: string; mode?: string }>();
   const reviewMode = modeParam === 'review';
+  const freshMode = modeParam === 'fresh';
   const deck = getDeck(reviewMode ? ALL_DECK : deckParam);
   const pool = reviewMode ? words : deck.words;
   const [session, setSession] = useState<StudySession | undefined>();
@@ -41,11 +43,15 @@ export function StudyScreen() {
   const startRound = useCallback(
     (map: ProgressMap) => {
       setFlipped(false);
-      const picked = reviewMode ? pickReviewWords(pool, map) : pickSessionWords(pool, map);
+      const picked = reviewMode
+        ? pickReviewWords(pool, map)
+        : freshMode
+          ? pickFreshWords(pool, map)
+          : pickSessionWords(pool, map);
       setSession(createSession(picked));
       setReady(true);
     },
-    [pool, reviewMode],
+    [pool, reviewMode, freshMode],
   );
 
   useEffect(() => {
@@ -144,6 +150,30 @@ export function StudyScreen() {
     );
   }
 
+  if (freshMode && session.total === 0) {
+    return (
+      <ScreenContainer edges={['bottom', 'left', 'right']}>
+        <View style={styles.empty}>
+          <Pictogram name={deck.emoji} size={56} />
+          <Text style={[styles.emptyTitle, { color: colors.azulejoDeep }]}>暂时没有新词</Text>
+          <Text style={[styles.emptySub, { color: colors.inkSoft }]}>
+            Já aprendeste tudo aqui · 试试复习或换个场景
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            style={[
+              styles.emptyButton,
+              { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
+            ]}
+            onPress={() => router.back()}
+          >
+            <Text style={[styles.emptyButtonLabel, { color: colors.onAzulejo }]}>返回首页 · Início</Text>
+          </Pressable>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
   if (isComplete(session)) {
     // Use in-memory progress (already updated on each grade) so due counts ignore in-flight writes.
     const remainingDue = reviewMode ? countDue(words, progress.current, Date.now()) : 0;
@@ -155,14 +185,14 @@ export function StudyScreen() {
         remainingDue={remainingDue}
         onRestart={restart}
         onHome={() => router.back()}
-        onLearnNew={() => router.replace({ pathname: '/study', params: { deck: ALL_DECK } })}
+        onLearnNew={() => router.replace({ pathname: '/study', params: { mode: 'fresh' } })}
       />
     );
   }
 
   const word = session.queue[0];
   const done = session.knownCount;
-  const sceneDeck = reviewMode || deck.id === ALL_DECK ? getSceneDeck(word.scene) : undefined;
+  const sceneDeck = reviewMode || freshMode || deck.id === ALL_DECK ? getSceneDeck(word.scene) : undefined;
 
   return (
     <ScreenContainer edges={['bottom', 'left', 'right']}>

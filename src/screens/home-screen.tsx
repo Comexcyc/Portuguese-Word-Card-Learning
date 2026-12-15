@@ -73,6 +73,7 @@ export function HomeScreen() {
     .join(' · ');
 
   const startScene = () => router.push({ pathname: '/study', params: { deck: deck.id } });
+  const startFresh = () => router.push({ pathname: '/study', params: { deck: deck.id, mode: 'fresh' } });
   const startReview = () => router.push({ pathname: '/study', params: { mode: 'review' } });
 
   return (
@@ -144,7 +145,7 @@ export function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               disabled={!canStart}
-              onPress={startScene}
+              onPress={hasStudied ? startFresh : startScene}
               style={({ pressed }) => [
                 styles.reviewCta,
                 { backgroundColor: colors.azulejo },

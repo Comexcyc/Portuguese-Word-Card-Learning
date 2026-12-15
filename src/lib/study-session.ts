@@ -92,6 +92,22 @@ export function countDue(words: Word[], progress: ProgressMap, now: number): num
   return due;
 }
 
+/**
+ * 「学新词」round: only unscored words, deck order, capped at `size`.
+ * Short when fewer than a full batch remain; empty when everything has been graded.
+ */
+export function pickFreshWords(
+  words: Word[],
+  progress: ProgressMap,
+  size: number = SESSION_SIZE,
+): Word[] {
+  const fresh: Word[] = [];
+  for (const word of words) {
+    if (!progress.get(word.id)) fresh.push(word);
+  }
+  return fresh.slice(0, size);
+}
+
 export function createSession(words: Word[]): StudySession {
   return { queue: [...words], total: words.length, step: 0, knownCount: 0, missedIds: [] };
 }
