@@ -56,6 +56,10 @@ const SCENE_PATTERN: Record<SceneId, VisualPattern> = {
   leisure: 'confetti',
   tech: 'grid',
   feelings: 'hearts',
+  'road-signs': 'diamonds',
+  vehicle: 'stripes',
+  traffic: 'dashes',
+  licence: 'checks',
 };
 
 const MOTIF: Record<PartOfSpeech, VisualMotif> = {

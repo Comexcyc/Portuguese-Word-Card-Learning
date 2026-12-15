@@ -5,6 +5,7 @@ import { a2Words } from './a2';
 import { a2ExtraWords } from './a2-extra';
 import { b1Words } from './b1';
 import { b1ExtraWords } from './b1-extra';
+import { drivingA2Words, drivingB1Words } from './driving';
 import { sceneByWordId } from './scenes';
 
 export { SCENES, sceneWordIdLists } from './scenes';
@@ -16,8 +17,10 @@ export const words: Word[] = [
   ...a1ExtraWords,
   ...a2Words,
   ...a2ExtraWords,
+  ...drivingA2Words,
   ...b1Words,
   ...b1ExtraWords,
+  ...drivingB1Words,
 ].map((word) => {
   const scene = sceneByWordId.get(word.id);
   return scene ? { ...word, scene } : word;
