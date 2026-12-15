@@ -9,14 +9,27 @@ import { useTheme } from '@/theme-context';
 type Props = {
   total: number;
   missed: number;
+  mode?: 'study' | 'review';
+  remainingDue?: number;
   onRestart: () => void;
   onHome: () => void;
+  onLearnNew?: () => void;
 };
 
-export function SummaryView({ total, missed, onRestart, onHome }: Props) {
+export function SummaryView({
+  total,
+  missed,
+  mode = 'study',
+  remainingDue = 0,
+  onRestart,
+  onHome,
+  onLearnNew,
+}: Props) {
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const firstTry = total - missed;
+  const review = mode === 'review';
+  const moreDue = review && remainingDue > 0;
 
   return (
     <ScreenContainer edges={['left', 'right', 'bottom']}>
@@ -50,11 +63,25 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
       </View>
 
       <View style={styles.body}>
-        <Text style={[styles.title, { color: colors.azulejoDeep }]}>Parabéns!</Text>
-        <Text style={[styles.subtitle, { color: colors.inkSoft }]}>本轮完成 · Session complete</Text>
+        <Text style={[styles.title, { color: colors.azulejoDeep }]}>
+          {review && !moreDue ? 'Bom trabalho!' : 'Parabéns!'}
+        </Text>
+        <Text style={[styles.subtitle, { color: colors.inkSoft }]}>
+          {review
+            ? moreDue
+              ? `还剩 ${remainingDue} 个待复习`
+              : '今日复习完成 · Review done'
+            : '本轮完成 · Session complete'}
+        </Text>
 
         <View style={styles.stats}>
-          <Stat value={total} label="本轮词数" accent={colors.azulejo} bg={colors.azulejoMist} border={colors.line} />
+          <Stat
+            value={total}
+            label={review ? '本轮复习' : '本轮词数'}
+            accent={colors.azulejo}
+            bg={colors.azulejoMist}
+            border={colors.line}
+          />
           <Stat value={firstTry} label="一次就会" accent={colors.sea} bg={colors.seaSoft} border={colors.line} />
           <Stat value={missed} label="需要巩固" accent={colors.coral} bg={colors.coralSoft} border={colors.line} />
         </View>
@@ -66,9 +93,11 @@ export function SummaryView({ total, missed, onRestart, onHome }: Props) {
             { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
             pressed && styles.pressed,
           ]}
-          onPress={onRestart}
+          onPress={moreDue ? onRestart : review && onLearnNew ? onLearnNew : onRestart}
         >
-          <Text style={[styles.primaryLabel, { color: colors.onAzulejo }]}>再来一组 · Outra vez</Text>
+          <Text style={[styles.primaryLabel, { color: colors.onAzulejo }]}>
+            {moreDue ? '继续复习 · Continuar' : review ? '学新词 · Aprender' : '再来一组 · Outra vez'}
+          </Text>
         </Pressable>
         <Pressable accessibilityRole="button" style={styles.secondary} onPress={onHome}>
           <Text style={[styles.secondaryLabel, { color: colors.azulejo }]}>返回首页 · Início</Text>

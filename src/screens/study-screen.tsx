@@ -7,15 +7,19 @@ import { FlashCard } from '@/components/flash-card';
 import { GradeButtons } from '@/components/grade-buttons';
 import { ProgressTrack } from '@/components/progress-track';
 import { ScreenContainer } from '@/components/screen-container';
+import { words } from '@/data/words';
 import { ALL_DECK, getDeck, getSceneDeck } from '@/lib/decks';
 import { loadProgress, recordGrade } from '@/lib/progress-store';
 import { stopSpeaking } from '@/lib/speech';
 import {
   type ProgressMap,
   type StudySession,
+  countDue,
   createSession,
   gradeCurrent,
   isComplete,
+  pickFreshWords,
+  pickReviewWords,
   pickSessionWords,
 } from '@/lib/study-session';
 import { SummaryView } from '@/screens/summary-view';
@@ -26,22 +30,34 @@ import type { Grade, Progress } from '@/types/word';
 export function StudyScreen() {
   const router = useRouter();
   const { colors, scheme } = useTheme();
-  const { deck: deckParam } = useLocalSearchParams<{ deck?: string }>();
-  const deck = getDeck(deckParam);
+  const { deck: deckParam, mode: modeParam } = useLocalSearchParams<{ deck?: string; mode?: string }>();
+  const reviewMode = modeParam === 'review';
+  const freshMode = modeParam === 'fresh';
+  const deck = getDeck(reviewMode ? ALL_DECK : deckParam);
+  const pool = reviewMode ? words : deck.words;
   const [session, setSession] = useState<StudySession | undefined>();
   const [flipped, setFlipped] = useState(false);
+  const [ready, setReady] = useState(false);
   const progress = useRef<Map<string, Progress>>(new Map());
 
   const startRound = useCallback(
     (map: ProgressMap) => {
       setFlipped(false);
-      setSession(createSession(pickSessionWords(deck.words, map)));
+      const picked = reviewMode
+        ? pickReviewWords(pool, map)
+        : freshMode
+          ? pickFreshWords(pool, map)
+          : pickSessionWords(pool, map);
+      setSession(createSession(picked));
+      setReady(true);
     },
-    [deck],
+    [pool, reviewMode, freshMode],
   );
 
   useEffect(() => {
     let cancelled = false;
+    setReady(false);
+    setSession(undefined);
     loadProgress()
       .then((map) => {
         if (cancelled) return;
@@ -76,7 +92,7 @@ export function StudyScreen() {
 
   const restart = useCallback(() => startRound(progress.current), [startRound]);
 
-  if (deck.words.length > 0 && !session) {
+  if (!ready || !session) {
     return (
       <ScreenContainer edges={['bottom', 'left', 'right']}>
         <View style={styles.empty}>
@@ -86,7 +102,7 @@ export function StudyScreen() {
     );
   }
 
-  if (deck.words.length === 0 || !session) {
+  if (pool.length === 0) {
     return (
       <ScreenContainer edges={['bottom', 'left', 'right']}>
         <View style={styles.empty}>
@@ -110,20 +126,73 @@ export function StudyScreen() {
     );
   }
 
+  if (reviewMode && session.total === 0) {
+    return (
+      <ScreenContainer edges={['bottom', 'left', 'right']}>
+        <View style={styles.empty}>
+          <Pictogram name="🐟" size={56} />
+          <Text style={[styles.emptyTitle, { color: colors.azulejoDeep }]}>目前没有待复习的词</Text>
+          <Text style={[styles.emptySub, { color: colors.inkSoft }]}>
+            Nada para rever · 回去学点新词吧
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            style={[
+              styles.emptyButton,
+              { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
+            ]}
+            onPress={() => router.back()}
+          >
+            <Text style={[styles.emptyButtonLabel, { color: colors.onAzulejo }]}>返回首页 · Início</Text>
+          </Pressable>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  if (freshMode && session.total === 0) {
+    return (
+      <ScreenContainer edges={['bottom', 'left', 'right']}>
+        <View style={styles.empty}>
+          <Pictogram name={deck.emoji} size={56} />
+          <Text style={[styles.emptyTitle, { color: colors.azulejoDeep }]}>暂时没有新词</Text>
+          <Text style={[styles.emptySub, { color: colors.inkSoft }]}>
+            Já aprendeste tudo aqui · 试试复习或换个场景
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            style={[
+              styles.emptyButton,
+              { backgroundColor: colors.azulejo, borderBottomColor: colors.azulejoDeep },
+            ]}
+            onPress={() => router.back()}
+          >
+            <Text style={[styles.emptyButtonLabel, { color: colors.onAzulejo }]}>返回首页 · Início</Text>
+          </Pressable>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
   if (isComplete(session)) {
+    // Use in-memory progress (already updated on each grade) so due counts ignore in-flight writes.
+    const remainingDue = reviewMode ? countDue(words, progress.current, Date.now()) : 0;
     return (
       <SummaryView
+        mode={reviewMode ? 'review' : 'study'}
         total={session.total}
         missed={session.missedIds.length}
+        remainingDue={remainingDue}
         onRestart={restart}
         onHome={() => router.back()}
+        onLearnNew={() => router.replace({ pathname: '/study', params: { mode: 'fresh' } })}
       />
     );
   }
 
   const word = session.queue[0];
   const done = session.knownCount;
-  const sceneDeck = deck.id === ALL_DECK ? getSceneDeck(word.scene) : undefined;
+  const sceneDeck = reviewMode || freshMode || deck.id === ALL_DECK ? getSceneDeck(word.scene) : undefined;
 
   return (
     <ScreenContainer edges={['bottom', 'left', 'right']}>

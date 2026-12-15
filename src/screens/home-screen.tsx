@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { Estrela, LisboaTram, TilePattern, TorreBelem } from '@/components/art';
 import { DeckPicker } from '@/components/deck-picker';
@@ -9,7 +9,7 @@ import { ScreenContainer } from '@/components/screen-container';
 import { words } from '@/data/words';
 import { ALL_DECK, type DeckId, decks, getDeck } from '@/lib/decks';
 import { loadProgress } from '@/lib/progress-store';
-import { SESSION_SIZE, countDeck } from '@/lib/study-session';
+import { SESSION_SIZE, countDeck, countDue } from '@/lib/study-session';
 import { fonts, radii } from '@/theme';
 import { useTheme } from '@/theme-context';
 import type { Progress } from '@/types/word';
@@ -28,21 +28,38 @@ export function HomeScreen() {
     at: 0,
   });
 
+  const refreshProgress = useCallback(() => {
+    let alive = true;
+    loadProgress()
+      .then((map) => {
+        if (alive) setSnapshot({ progress: map, at: Date.now() });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-      loadProgress()
-        .then((map) => {
-          if (!cancelled) setSnapshot({ progress: map, at: Date.now() });
-        })
-        .catch(() => {});
-      return () => {
-        cancelled = true;
-      };
-    }, []),
+    useCallback(() => refreshProgress(), [refreshProgress]),
   );
 
+  useEffect(() => {
+    let cancelLoad: (() => void) | undefined;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      cancelLoad?.();
+      cancelLoad = refreshProgress();
+    });
+    return () => {
+      cancelLoad?.();
+      sub.remove();
+    };
+  }, [refreshProgress]);
+
   const counts = useMemo(() => countDeck(deck.words, snapshot.progress, snapshot.at), [deck, snapshot]);
+  const dueTotal = useMemo(() => countDue(words, snapshot.progress, snapshot.at), [snapshot]);
+  const hasStudied = snapshot.progress.size > 0;
   const narrow = width < 360;
   const heroWidth = width - 40;
   const due = Math.min(counts.due, roundSize);
@@ -54,6 +71,10 @@ export function HomeScreen() {
   ]
     .filter(Boolean)
     .join(' · ');
+
+  const startScene = () => router.push({ pathname: '/study', params: { deck: deck.id } });
+  const startFresh = () => router.push({ pathname: '/study', params: { deck: deck.id, mode: 'fresh' } });
+  const startReview = () => router.push({ pathname: '/study', params: { mode: 'review' } });
 
   return (
     <ScreenContainer edges={['top', 'left', 'right', 'bottom']}>
@@ -95,6 +116,49 @@ export function HomeScreen() {
           </View>
           <LisboaTram size={48} />
         </View>
+
+        <View style={[styles.review, { width: heroWidth, backgroundColor: colors.tile, borderColor: colors.line }, shadow]}>
+          <View style={styles.reviewCopy}>
+            <Text style={[styles.reviewTitle, { color: colors.azulejoDeep }]}>今日复习</Text>
+            <Text style={[styles.reviewMeta, { color: colors.inkSoft }]}>
+              {dueTotal > 0
+                ? `${dueTotal} 个待复习`
+                : hasStudied
+                  ? '目前没有待复习的词'
+                  : '学过的词会在到期后出现在这里'}
+            </Text>
+            <Text style={[styles.reviewPt, { color: colors.inkFaint }]}>Revisão de hoje · whole lexicon</Text>
+          </View>
+          {dueTotal > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={startReview}
+              style={({ pressed }) => [
+                styles.reviewCta,
+                { backgroundColor: colors.sea },
+                pressed && { opacity: 0.76 },
+              ]}
+            >
+              <Text style={[styles.reviewAction, { color: colors.onAzulejo }]}>开始复习 →</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              disabled={!canStart}
+              onPress={hasStudied ? startFresh : startScene}
+              style={({ pressed }) => [
+                styles.reviewCta,
+                { backgroundColor: colors.azulejo },
+                (pressed || !canStart) && { opacity: 0.76 },
+              ]}
+            >
+              <Text style={[styles.reviewAction, { color: colors.onAzulejo }]}>
+                {hasStudied ? '学新词 →' : '开始学习 →'}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+
         <DeckPicker decks={decks} selected={deck.id} onSelect={setDeckId} />
       </ScrollView>
       <View style={[styles.bar, { backgroundColor: colors.tile, borderColor: colors.line }]}>
@@ -110,7 +174,7 @@ export function HomeScreen() {
           <Pressable
             accessibilityRole="button"
             disabled={!canStart}
-            onPress={() => router.push({ pathname: '/study', params: { deck: deck.id } })}
+            onPress={startScene}
             style={({ pressed }) => [
               styles.cta,
               shadow,
@@ -148,6 +212,25 @@ const styles = StyleSheet.create({
   stat: { fontWeight: '600', fontSize: 15 },
   track: { height: 6, borderRadius: 4, overflow: 'hidden' },
   fill: { height: 6 },
+  review: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  reviewCopy: { flex: 1, gap: 2 },
+  reviewTitle: { fontFamily: fonts.displayBold, fontSize: 20 },
+  reviewMeta: { fontFamily: fonts.bodyMedium, fontSize: 14 },
+  reviewPt: { fontFamily: fonts.bodyMedium, fontSize: 12 },
+  reviewCta: {
+    borderRadius: radii.md,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+  },
+  reviewAction: { fontWeight: '700', fontSize: 15 },
   bar: {
     alignItems: 'center',
     borderTopWidth: 1,
