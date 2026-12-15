@@ -21,7 +21,11 @@ export type SceneId =
   | 'numbers'
   | 'leisure'
   | 'tech'
-  | 'feelings';
+  | 'feelings'
+  | 'road-signs'
+  | 'vehicle'
+  | 'traffic'
+  | 'licence';
 
 export type Article = 'o' | 'a' | 'os' | 'as';
 

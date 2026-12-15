@@ -32,6 +32,10 @@ export const SCENES: SceneDef[] = [
   { id: 'leisure', emoji: '🎶', zh: '休闲娱乐', pt: 'Lazer e fado', tint: '#FBE6EF', accent: '#D1568D' },
   { id: 'tech', emoji: '📱', zh: '手机网络', pt: 'Telemóvel e net', tint: '#E4ECF3', accent: '#4A7BA6' },
   { id: 'feelings', emoji: '💛', zh: '情绪性格', pt: 'Emoções e carácter', tint: '#FFF0D9', accent: '#E39A2E' },
+  { id: 'road-signs', emoji: '🛑', zh: '交通标志', pt: 'Sinalização', tint: '#FFE8E0', accent: '#E05A3C' },
+  { id: 'vehicle', emoji: '🚙', zh: '车辆操控', pt: 'Veículo e comandos', tint: '#E8EEF5', accent: '#3D5A80' },
+  { id: 'traffic', emoji: '🔃', zh: '交规操作', pt: 'Regras e manobras', tint: '#FFF3D6', accent: '#C9922A' },
+  { id: 'licence', emoji: '🪪', zh: '驾照考试', pt: 'Exame e documentos', tint: '#E4F2EC', accent: '#2E8B6A' },
 ];
 
 /** Word ids per scene; each word belongs to at most one scene (primary scene). */
@@ -195,6 +199,24 @@ const SCENE_WORD_IDS: Record<SceneId, string> = {
     sorrir-verb confiar-verb lamentar-verb arrepender-se-verb entusiasmado-adjective
     preguicoso-adjective curioso-adjective sensivel-adjective ansioso-adjective frustrado-adjective
     aliviado-adjective grato-adjective confiante-adjective sensato-adjective determinado-adjective`,
+  'road-signs': `
+    sinal sinalizacao sinal-de-stop cedencia-de-passagem prioridade limite-de-velocidade
+    faixa-continua faixa-descontinua sentido-proibido proibicao obrigacao berma via seta
+    sentido-obrigatorio-other obrigatorio-adjective proibido-adjective ceda-a-passagem-other
+    cruzamento-perigoso`,
+  vehicle: `
+    volante travao acelerador embraiagem caixa-de-velocidades travao-de-mao pisca farol
+    espelho-retrovisor para-brisas limpa-para-brisas pneu buzina motor gasoleo matricula airbag
+    ao-volante-other`,
+  traffic: `
+    manobra marcha-atras peao ultrapassar-verb abrandar-verb travar-verb acelerar-verb
+    sinalizar-verb circular-verb distancia-de-seguranca excesso-de-velocidade faixa-de-rodagem
+    preferencia mudanca-de-direcao ceder-verb estacionar-em-bateria-verb fazer-marcha-atras-verb
+    avancar-o-sinal-verb embate localidade atento-adjective em-excesso-de-velocidade-other`,
+  licence: `
+    escola-de-conducao instrutor exame-teorico exame-pratico codigo-da-estrada imt
+    seguro-automovel inspecao-periodica via-verde categoria-b candidato carta-provisoria
+    documento-unico condutor multa contraordenacao imprudente-adjective`,
 };
 
 /** word id -> primary scene id. Words absent from the map form the general pool. */

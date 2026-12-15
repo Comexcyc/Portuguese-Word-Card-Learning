@@ -1552,6 +1552,82 @@ alias-adverb ➕ 💬
 inclusive-adverb ➕ 👥
 necessariamente-adverb 🔒
 ao-mesmo-tempo-adverb ⏱️ ⏱️
+sinal 🛑
+sinalizacao 🚦 🛑
+sinal-de-stop 🛑
+cedencia-de-passagem ⚠️ ➡️
+prioridade ➡️ 🚗
+limite-de-velocidade 🔢 🚗
+faixa-continua ➖ 🛣️
+faixa-descontinua ➖ ➖
+sentido-proibido 🚫 ➡️
+proibicao 🚫
+obrigacao ✅ 📋
+berma 🛣️ 🅿️
+via 🛣️
+seta ➡️
+volante 🚗 ⚙️
+travao 🚗 🦶
+acelerador 🚗 ⚡
+embraiagem 🚗 🦶
+caixa-de-velocidades ⚙️ 🚗
+travao-de-mao ✋ 🚗
+pisca 💡 ➡️
+farol 💡 🚗
+espelho-retrovisor 🪞 👀
+para-brisas 🪟 🚗
+pneu 🚗 🔧
+buzina 🔊 🚗
+motor ⚙️ 🚗
+gasoleo ⛽
+matricula 🔢 🚗
+airbag 💺 💨
+manobra 🚗 🔄
+marcha-atras ↩️ 🚗
+peao 🚶
+multa 💶 📋
+escola-de-conducao 🏫 🚗
+instrutor 👨 🚗
+exame-teorico 📝 📋
+exame-pratico 🚗 📝
+codigo-da-estrada 📖 🚗
+imt 🏛️ 📋
+ultrapassar-verb 🚗 ➡️
+abrandar-verb 🐢 🚗
+travar-verb 🛑 🦶
+acelerar-verb ⚡ 🚗
+sinalizar-verb 💡 ➡️
+circular-verb 🚗 🛣️
+obrigatorio-adjective ✅ 🔒
+proibido-adjective 🚫
+ceda-a-passagem-other ⚠️ 🚶
+sentido-obrigatorio-other ➡️ ✅
+limpa-para-brisas 🌧️ 🪟
+distancia-de-seguranca 📏 🚗
+excesso-de-velocidade ⚡ ⚠️
+contraordenacao 🚓 📋
+faixa-de-rodagem 🛣️ 🚗
+preferencia ➡️ ✅
+mudanca-de-direcao ↪️ 🚗
+seguro-automovel 📄 🚗
+inspecao-periodica 🔧 🚗
+via-verde 🟢 🛣️
+categoria-b 🔢 🚗
+candidato 🧑 📝
+carta-provisoria 📄 ✍️
+documento-unico 📄 🚗
+condutor 👨 🚗
+embate 💥 🚗
+localidade 🏠 🚗
+cruzamento-perigoso ⚠️ 🛣️
+ceder-verb ✋ ➡️
+estacionar-em-bateria-verb 🅿️ 🚗
+fazer-marcha-atras-verb ↩️ 👀
+avancar-o-sinal-verb 🚦 ❌
+imprudente-adjective 😤 🚗
+atento-adjective 👀 🚗
+ao-volante-other 🚗 ✋
+em-excesso-de-velocidade-other ⚡ 🚓
 `;
 
 export const WORD_EMOJI: ReadonlyMap<string, readonly string[]> = new Map(
