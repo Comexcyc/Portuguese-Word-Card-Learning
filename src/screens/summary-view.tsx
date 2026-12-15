@@ -9,6 +9,8 @@ import { useTheme } from '@/theme-context';
 type Props = {
   total: number;
   missed: number;
+  /** Distinct words left via 「留到下次」 this round. */
+  deferred?: number;
   mode?: 'study' | 'review';
   remainingDue?: number;
   onRestart: () => void;
@@ -19,6 +21,7 @@ type Props = {
 export function SummaryView({
   total,
   missed,
+  deferred = 0,
   mode = 'study',
   remainingDue = 0,
   onRestart,
@@ -27,6 +30,7 @@ export function SummaryView({
 }: Props) {
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
+  // Deferred words were missed at least once; they must not count as「一次就会」.
   const firstTry = total - missed;
   const review = mode === 'review';
   const moreDue = review && remainingDue > 0;
@@ -86,6 +90,13 @@ export function SummaryView({
           <Stat value={missed} label="需要巩固" accent={colors.coral} bg={colors.coralSoft} border={colors.line} />
         </View>
 
+        {deferred > 0 ? (
+          <Text style={[styles.deferred, { color: colors.inkSoft }]}>
+            留到下次 {deferred} 个 · Deixar para a próxima
+            {review ? '\n到期后会出现在今日复习' : ''}
+          </Text>
+        ) : null}
+
         <Pressable
           accessibilityRole="button"
           style={({ pressed }) => [
@@ -139,6 +150,13 @@ const styles = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center', paddingVertical: 14, borderRadius: radii.md, borderWidth: 1.5 },
   statValue: { fontFamily: fonts.displayBold, fontSize: 32 },
   statLabel: { fontFamily: fonts.bodyBold, fontSize: 12 },
+  deferred: {
+    marginTop: 10,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 14,
+    textAlign: 'center',
+    lineHeight: 20,
+  },
   primary: {
     marginTop: 20,
     alignSelf: 'stretch',

@@ -7,9 +7,19 @@ export type StudySession = {
   total: number;
   /** Increments on every grade so each card appearance gets a fresh key. */
   step: number;
+  /** Words that passed (not deferred) this round. */
   knownCount: number;
   /** Ids of words graded 完全不会 at least once this round. */
   missedIds: string[];
+  /** Per-word 「完全不会」 taps within this round only. */
+  failCounts: Record<string, number>;
+  /** Ids removed via 「留到下次」 this round (distinct). */
+  deferredIds: string[];
+  /**
+   * After a second+ 「完全不会」 on the head card, the UI shows defer/retry
+   * instead of requeuing immediately. Grade was already saved.
+   */
+  awaitingDeferChoice: boolean;
 };
 
 /** Cards per round (product design: 15-20). */
@@ -41,6 +51,9 @@ export function countDeck(words: Word[], progress: ProgressMap, now: number): De
  * Words for one round: due reviews first (most overdue first), then unseen words in deck order,
  * then, only if the deck has nothing else left, words not due yet (soonest first) so a round is
  * never empty while the deck has words.
+ *
+ * Not-yet-due words last graded 「完全不会」(including「留到下次」) are skipped from that early
+ * refill — they only return when due (今日复习 / due bucket), so「再来一组」cannot resurface them.
  */
 export function pickSessionWords(
   words: Word[],
@@ -55,7 +68,7 @@ export function pickSessionWords(
     const p = progress.get(word.id);
     if (!p) fresh.push(word);
     else if (isDue(p, now)) due.push({ word, at: p.nextReviewAt });
-    else early.push({ word, at: p.nextReviewAt });
+    else if (p.lastGrade !== 'again') early.push({ word, at: p.nextReviewAt });
   }
   const byTime = (a: { at: number }, b: { at: number }) => a.at - b.at;
   due.sort(byTime);
@@ -109,25 +122,103 @@ export function pickFreshWords(
 }
 
 export function createSession(words: Word[]): StudySession {
-  return { queue: [...words], total: words.length, step: 0, knownCount: 0, missedIds: [] };
+  return {
+    queue: [...words],
+    total: words.length,
+    step: 0,
+    knownCount: 0,
+    missedIds: [],
+    failCounts: {},
+    deferredIds: [],
+    awaitingDeferChoice: false,
+  };
 }
 
-/** Any passing grade completes the card; 完全不会 sends it to the back of the queue. */
+/** Distinct words finished this round (passed or deferred) — drives the progress bar. */
+export function handledCount(session: StudySession): number {
+  return session.knownCount + session.deferredIds.length;
+}
+
+/**
+ * Any passing grade completes the card.
+ * First 「完全不会」 requeues to the end; a second+ leaves the card at the head
+ * and sets `awaitingDeferChoice` so the UI can offer 「留到下次」 / 「本轮再试一次」.
+ * Ignores further grades while a defer choice is pending (avoids double-submit).
+ */
 export function gradeCurrent(session: StudySession, grade: Grade): StudySession {
+  if (session.awaitingDeferChoice) return session;
+
   const [current, ...rest] = session.queue;
   if (!current) return session;
 
   if (grade !== 'again') {
-    return { ...session, queue: rest, step: session.step + 1, knownCount: session.knownCount + 1 };
+    return {
+      ...session,
+      queue: rest,
+      step: session.step + 1,
+      knownCount: session.knownCount + 1,
+      awaitingDeferChoice: false,
+    };
   }
+
+  const fails = (session.failCounts[current.id] ?? 0) + 1;
+  const failCounts = { ...session.failCounts, [current.id]: fails };
+  const missedIds = session.missedIds.includes(current.id)
+    ? session.missedIds
+    : [...session.missedIds, current.id];
+
+  if (fails === 1) {
+    return {
+      ...session,
+      queue: [...rest, current],
+      step: session.step + 1,
+      missedIds,
+      failCounts,
+      awaitingDeferChoice: false,
+    };
+  }
+
+  // Second+ fail: keep card current (no step bump → FlashCard stays face-up).
+  return {
+    ...session,
+    queue: [current, ...rest],
+    missedIds,
+    failCounts,
+    awaitingDeferChoice: true,
+  };
+}
+
+/** 「本轮再试一次」: requeue the head card; next 「完全不会」 shows the choice again. */
+export function retryCurrent(session: StudySession): StudySession {
+  if (!session.awaitingDeferChoice) return session;
+  const [current, ...rest] = session.queue;
+  if (!current) return { ...session, awaitingDeferChoice: false };
 
   return {
     ...session,
     queue: [...rest, current],
     step: session.step + 1,
-    missedIds: session.missedIds.includes(current.id)
-      ? session.missedIds
-      : [...session.missedIds, current.id],
+    awaitingDeferChoice: false,
+  };
+}
+
+/**
+ * 「留到下次」: drop the head card from this round only (no extra grade).
+ * Counts toward progress; appears again in 今日复习 when due.
+ */
+export function deferCurrent(session: StudySession): StudySession {
+  if (!session.awaitingDeferChoice) return session;
+  const [current, ...rest] = session.queue;
+  if (!current) return { ...session, awaitingDeferChoice: false };
+
+  return {
+    ...session,
+    queue: rest,
+    step: session.step + 1,
+    deferredIds: session.deferredIds.includes(current.id)
+      ? session.deferredIds
+      : [...session.deferredIds, current.id],
+    awaitingDeferChoice: false,
   };
 }
 

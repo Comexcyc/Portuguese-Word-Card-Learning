@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { DeferChoice } from '@/components/defer-choice';
 import { Pictogram } from '@/components/pictogram';
 import { FlashCard } from '@/components/flash-card';
 import { GradeButtons } from '@/components/grade-buttons';
@@ -16,11 +17,14 @@ import {
   type StudySession,
   countDue,
   createSession,
+  deferCurrent,
   gradeCurrent,
+  handledCount,
   isComplete,
   pickFreshWords,
   pickReviewWords,
   pickSessionWords,
+  retryCurrent,
 } from '@/lib/study-session';
 import { SummaryView } from '@/screens/summary-view';
 import { fonts, radii, surfaceAccent, surfaceTint } from '@/theme';
@@ -76,19 +80,34 @@ export function StudyScreen() {
 
   const onGrade = useCallback(
     (grade: Grade) => {
-      if (!session) return;
+      if (!session || session.awaitingDeferChoice) return;
       const current = session.queue[0];
       if (current) {
         const next = recordGrade(progress.current.get(current.id), current.id, grade);
         progress.current.set(current.id, next);
       }
       stopSpeaking();
-      setFlipped(false);
-      stopSpeaking();
-      setSession(gradeCurrent(session, grade));
+      const nextSession = gradeCurrent(session, grade);
+      // Keep the card face-up while the defer/retry choice is on screen.
+      if (!nextSession.awaitingDeferChoice) setFlipped(false);
+      setSession(nextSession);
     },
     [session],
   );
+
+  const onDefer = useCallback(() => {
+    if (!session?.awaitingDeferChoice) return;
+    stopSpeaking();
+    setFlipped(false);
+    setSession(deferCurrent(session));
+  }, [session]);
+
+  const onRetry = useCallback(() => {
+    if (!session?.awaitingDeferChoice) return;
+    stopSpeaking();
+    setFlipped(false);
+    setSession(retryCurrent(session));
+  }, [session]);
 
   const restart = useCallback(() => startRound(progress.current), [startRound]);
 
@@ -182,6 +201,7 @@ export function StudyScreen() {
         mode={reviewMode ? 'review' : 'study'}
         total={session.total}
         missed={session.missedIds.length}
+        deferred={session.deferredIds.length}
         remainingDue={remainingDue}
         onRestart={restart}
         onHome={() => router.back()}
@@ -191,7 +211,8 @@ export function StudyScreen() {
   }
 
   const word = session.queue[0];
-  const done = session.knownCount;
+  const done = handledCount(session);
+  const choosing = session.awaitingDeferChoice;
   const sceneDeck = reviewMode || freshMode || deck.id === ALL_DECK ? getSceneDeck(word.scene) : undefined;
 
   return (
@@ -221,6 +242,7 @@ export function StudyScreen() {
             word={word}
             flipped={flipped}
             onToggle={() => {
+              if (choosing) return;
               stopSpeaking();
               setFlipped((f) => !f);
             }}
@@ -229,10 +251,19 @@ export function StudyScreen() {
         </View>
 
         {flipped ? (
-          <>
-            <Text style={[styles.prompt, { color: colors.inkSoft }]}>这个词你记得多牢？</Text>
-            <GradeButtons disabled={!flipped} onGrade={onGrade} />
-          </>
+          choosing ? (
+            <>
+              <Text style={[styles.prompt, { color: colors.inkSoft }]}>
+                本轮再试，还是留到下次？ · Outra vez ou deixar?
+              </Text>
+              <DeferChoice onDefer={onDefer} onRetry={onRetry} />
+            </>
+          ) : (
+            <>
+              <Text style={[styles.prompt, { color: colors.inkSoft }]}>这个词你记得多牢？</Text>
+              <GradeButtons disabled={!flipped || choosing} onGrade={onGrade} />
+            </>
+          )
         ) : (
           <Pressable
             accessibilityRole="button"

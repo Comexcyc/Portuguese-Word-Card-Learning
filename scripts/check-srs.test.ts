@@ -13,10 +13,14 @@ import {
   countDeck,
   countDue,
   createSession,
+  deferCurrent,
   gradeCurrent,
+  handledCount,
+  isComplete,
   pickFreshWords,
   pickReviewWords,
   pickSessionWords,
+  retryCurrent,
   SESSION_SIZE,
 } from '../src/lib/study-session';
 import type { Grade, Progress, Word } from '../src/types/word';
@@ -103,11 +107,90 @@ test('only 完全不会 requeues a card in the session', () => {
   const missed = gradeCurrent(session, 'again');
   assert.deepEqual(missed.queue.map((w) => w.id), ['b', 'a']);
   assert.deepEqual(missed.missedIds, ['a']);
+  assert.equal(missed.failCounts.a, 1);
+  assert.equal(missed.awaitingDeferChoice, false);
   for (const g of ['hard', 'good', 'easy'] as const) {
     const done = gradeCurrent(session, g);
     assert.deepEqual(done.queue.map((w) => w.id), ['b']);
     assert.equal(done.knownCount, 1);
   }
+});
+
+test('first 完全不会 requeues; second offers defer choice', () => {
+  let session = createSession(['a', 'b', 'c'].map(word));
+  session = gradeCurrent(session, 'again'); // a → end
+  assert.deepEqual(session.queue.map((w) => w.id), ['b', 'c', 'a']);
+  assert.equal(session.awaitingDeferChoice, false);
+
+  session = gradeCurrent(session, 'good'); // b done
+  session = gradeCurrent(session, 'good'); // c done
+  assert.deepEqual(session.queue.map((w) => w.id), ['a']);
+
+  session = gradeCurrent(session, 'again'); // second fail on a
+  assert.equal(session.awaitingDeferChoice, true);
+  assert.equal(session.failCounts.a, 2);
+  assert.deepEqual(session.queue.map((w) => w.id), ['a']);
+  assert.equal(handledCount(session), 2);
+});
+
+test('本轮再试一次 requeues; next fail shows choice again', () => {
+  let session = createSession(['a', 'b'].map(word));
+  session = gradeCurrent(session, 'again'); // a fail #1
+  session = gradeCurrent(session, 'good'); // b done → queue [a]
+  session = gradeCurrent(session, 'again'); // a fail #2 → choice
+  assert.equal(session.awaitingDeferChoice, true);
+
+  session = retryCurrent(session);
+  assert.equal(session.awaitingDeferChoice, false);
+  assert.deepEqual(session.queue.map((w) => w.id), ['a']);
+  assert.equal(session.failCounts.a, 2);
+
+  session = gradeCurrent(session, 'again'); // fail #3 → choice again
+  assert.equal(session.awaitingDeferChoice, true);
+  assert.equal(session.failCounts.a, 3);
+
+  // Double-submit while choosing is ignored (no extra fail count / no advance).
+  const stuck = gradeCurrent(session, 'again');
+  assert.equal(stuck.failCounts.a, 3);
+  assert.equal(stuck.awaitingDeferChoice, true);
+  assert.deepEqual(stuck.queue.map((w) => w.id), ['a']);
+});
+
+test('last card 留到下次 goes to summary with deferred=1 and full progress', () => {
+  let session = createSession([word('a')]);
+  session = gradeCurrent(session, 'again'); // first fail → requeue alone
+  assert.deepEqual(session.queue.map((w) => w.id), ['a']);
+  session = gradeCurrent(session, 'again'); // second → choice
+  assert.equal(session.awaitingDeferChoice, true);
+
+  session = deferCurrent(session);
+  assert.ok(isComplete(session));
+  assert.deepEqual(session.deferredIds, ['a']);
+  assert.equal(session.knownCount, 0);
+  assert.equal(handledCount(session), 1);
+  assert.equal(session.total, 1);
+  assert.deepEqual(session.missedIds, ['a']);
+  // Summary: firstTry = total - missed = 0; deferred distinct = 1
+  assert.equal(session.total - session.missedIds.length, 0);
+  assert.equal(session.deferredIds.length, 1);
+});
+
+test('defer choice is a no-op when not awaiting; new round resets fail counts', () => {
+  const fresh = createSession(['a', 'b'].map(word));
+  assert.equal(fresh.awaitingDeferChoice, false);
+  assert.deepEqual(retryCurrent(fresh), fresh);
+  assert.deepEqual(deferCurrent(fresh), fresh);
+
+  let session = createSession(['a'].map(word));
+  session = gradeCurrent(session, 'again');
+  session = gradeCurrent(session, 'again');
+  session = deferCurrent(session);
+  assert.equal(session.failCounts.a, 2);
+
+  const nextRound = createSession(['a'].map(word));
+  assert.deepEqual(nextRound.failCounts, {});
+  assert.deepEqual(nextRound.deferredIds, []);
+  assert.equal(nextRound.awaitingDeferChoice, false);
 });
 
 test('session prefers due words, then new, then not-yet-due', () => {
@@ -122,6 +205,25 @@ test('session prefers due words, then new, then not-yet-due', () => {
   assert.deepEqual(countDeck(words, progress, NOON), { due: 2, fresh: 2, learned: 3 });
   assert.deepEqual(pickSessionWords(words, progress, NOON).map((w) => w.id), ['d', 'c', 'a', 'b', 'e']);
   assert.deepEqual(pickSessionWords(words, progress, NOON, 3).map((w) => w.id), ['d', 'c', 'a']);
+});
+
+test('scene refill skips 留到下次 words until due (single-word scene)', () => {
+  const scene = [word('hard')];
+  // Same schedule as grading 完全不会 then deferring: due in RETRY_DELAY_MS, not yet.
+  const deferred = applyGrade(undefined, 'hard', 'again', NOON);
+  assert.equal(deferred.nextReviewAt, NOON + RETRY_DELAY_MS);
+  assert.ok(!isDue(deferred, NOON));
+  const progress = new Map<string, Progress>([['hard', deferred]]);
+
+  // 「再来一组」right away must not resurface the deferred word via early refill.
+  assert.deepEqual(pickSessionWords(scene, progress, NOON), []);
+  assert.deepEqual(pickReviewWords(scene, progress, NOON), []);
+
+  // Once due, normal scene and 今日复习 both include it.
+  const later = deferred.nextReviewAt;
+  assert.ok(isDue(deferred, later));
+  assert.deepEqual(pickSessionWords(scene, progress, later).map((w) => w.id), ['hard']);
+  assert.deepEqual(pickReviewWords(scene, progress, later).map((w) => w.id), ['hard']);
 });
 
 test('session never exceeds the round size', () => {
